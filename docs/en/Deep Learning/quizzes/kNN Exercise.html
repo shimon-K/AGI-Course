@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kNN Exercise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a patient tutor beside a spreadsheet
+   IDEA the workbook itself: real cell addresses, a formula bar, yellow "?" cells to fill in
+   PICTURE a distance ruler: the 16 training points laid out by their distance to one query, the k nearest bracketed
+   COLOUR white sheet, spreadsheet green band, yellow answer cells; class 0 blue, class 1 amber
+   TYPE Archivo for headings, Source Sans 3 for text, JetBrains Mono for formulas
+   LAYOUT laptop: exercise left, sticky ruler right; phone: ruler first, then the exercise */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101412);--ink:light-dark(#14201a,#e6eee8);--muted:light-dark(#56645b,#9fb0a5);--green:light-dark(#1d6b3c,#4cbf7a);--band:light-dark(#1d6b3c,#14361f);--bandink:#ffffff;--grid:light-dark(#d6ddd8,#2c3631);--head:light-dark(#edf1ee,#1a221e);--panel:light-dark(#f5f8f6,#151b18);--yel:light-dark(#ffe45c,#5a4b00);--yelink:light-dark(#3a3000,#ffe99a);--red:light-dark(#b42318,#ff8a7a);--redbg:light-dark(#fdecea,#3a1512);--ok:light-dark(#1d6b3c,#6fdc98);--okbg:light-dark(#e6f4ea,#11301d);--sel:light-dark(#1d6b3c,#4cbf7a);--decf:light-dark(#d6eadc,#1c3a27);--leafy:light-dark(#c9ebd4,#1e4a2c);--leafn:light-dark(#f8d3cf,#4a1d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;margin-top:8px}
+h3{font-size:18px;font-weight:700}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--head);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--green)}
+header{background:var(--band);color:var(--bandink);padding:28px max(4vw,16px) 22px}
+header p{max-width:880px;margin:10px 0 0;font-size:17px;opacity:.95}
+.prog{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px;font-weight:600}
+.bar{flex:1 1 220px;max-width:420px;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffe45c;width:0;transition:width .4s}
+.chip{white-space:nowrap}
+.wrap{max-width:1300px;margin:0 auto;padding:20px max(3vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;align-items:start}
+aside{position:sticky;top:12px;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--grid);border-radius:10px;padding:14px 16px}
+.treebox{overflow-x:auto}
+.fig{position:relative;height:360px;min-width:400px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Source Sans 3",system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--b,var(--c))}
+.step{margin:34px 0 10px;padding-top:14px;border-top:3px solid var(--green)}
+.step small{display:block;color:var(--green);font-weight:700;font-size:14px;margin-bottom:4px}
+.txt{max-width:780px}
+.txt p{margin:8px 0}
+.sheet{margin:14px 0 18px;border:1px solid var(--grid);border-radius:8px;overflow:hidden;background:var(--bg)}
+.sheet .ttl{padding:8px 12px;font-weight:700;background:var(--head);border-bottom:1px solid var(--grid)}
+.fx{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0;border-bottom:1px solid var(--grid);font-size:14px}
+.fx .ref{padding:7px 10px;border-right:1px solid var(--grid);font-family:"JetBrains Mono",monospace;font-weight:600;min-width:64px;text-align:center}
+.fx .ic{padding:7px 10px;border-right:1px solid var(--grid);font-style:italic;color:var(--muted);font-family:Georgia,serif}
+.fx .f{padding:7px 10px;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.why{padding:8px 12px 10px;font-size:15px;border-bottom:1px solid var(--grid);background:var(--panel)}
+.why ul{margin:4px 0 0;padding-left:20px}
+.why li{margin:2px 0}
+.why b{color:var(--green)}
+.scroll{overflow-x:auto}
+table.g{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
+table.g th,table.g td{border:1px solid var(--grid);padding:5px 9px;white-space:nowrap}
+table.g th{background:var(--head);color:var(--muted);font-weight:600;font-size:13px;text-align:center}
+table.g td.rn{background:var(--head);color:var(--muted);text-align:center;font-size:13px;width:38px}
+table.g td.h{font-weight:700;background:color-mix(in srgb,var(--green) 9%,var(--bg));white-space:normal;text-align:center}
+table.g td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.g td.fm{cursor:pointer}
+table.g td.fm:hover{background:color-mix(in srgb,var(--green) 12%,var(--bg))}
+table.g td.on{outline:2px solid var(--sel);outline-offset:-2px}
+table.g td.q{background:var(--yel);color:var(--yelink);font-weight:700;text-align:center}
+table.g td.sum{background:var(--head);font-weight:700}
+table.g td.ig{background:color-mix(in srgb,#ffe45c 30%,var(--bg));font-weight:700}
+table.g td.lab{font-weight:600}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--red);font-weight:700}
+.qbox{border:2px solid var(--green);border-radius:10px;padding:14px 16px;margin:18px 0;background:var(--bg)}
+.qbox.done{border-color:var(--grid)}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--green);font-size:14px}
+.tries{display:flex;gap:5px}
+.tries i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green);display:inline-block}
+.tries i.used{background:var(--red);border-color:var(--red)}
+.tries i.good{background:var(--ok);border-color:var(--ok)}
+.qtext{font-size:17px;margin:6px 0 10px;font-weight:600}
+.fields{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.fields label{display:grid;gap:3px;font-size:14px;color:var(--muted);font-weight:600}
+input[type=text]{font:16px "JetBrains Mono",monospace;padding:9px 10px;border:1.5px solid var(--grid);border-radius:7px;width:9.5em;background:var(--bg);color:var(--ink)}
+input[type=text]:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:1px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--grid);border-radius:8px;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--green)}
+.opt input{margin-top:4px;accent-color:var(--green);width:18px;height:18px;flex:none}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}
+button{font:700 16px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--green);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:15px}
+.fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--redbg);border-left:4px solid var(--red)}
+.fb.rev{background:var(--head);border-left:4px solid var(--muted)}
+.fb p{margin:4px 0}
+.lock{margin:24px 0;padding:14px 16px;border:2px dashed var(--grid);border-radius:10px;color:var(--muted);font-weight:600}
+.guide{margin-top:44px;padding-top:18px;border-top:3px solid var(--green)}
+.guide dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 18px;margin:14px 0}
+.guide dt{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:14px;color:var(--green)}
+.guide dd{margin:0}
+.side-now{font-size:15px}
+.side-now b{color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){.fig{height:300px}.guide dl{grid-template-columns:minmax(0,1fr)}.guide dd{margin-bottom:8px}table.g{font-size:13px}table.g th,table.g td{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+:root{--c0:light-dark(#2f5597,#7aa2e8);--c1:light-dark(#b45f06,#f0a54a);--val:light-dark(#fdf0e6,#2e2218);--nb:light-dark(#c6efce,#1e4a2c)}
+table.g td.val{background:var(--val)}
+table.g td.nb{background:var(--nb);font-weight:700}
+table.g td.bad{background:var(--redbg);color:var(--red);font-weight:700}
+.c0{color:var(--c0);font-weight:700}.c1{color:var(--c1);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:6px 0 8px}
+.ctl label{display:grid;gap:3px;font-size:14px;color:var(--muted);font-weight:600}
+select{font:16px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:6px 10px;border-radius:7px;border:1.5px solid var(--grid);background:var(--bg);color:var(--ink)}
+.rfig{position:relative;height:250px;min-width:360px}.rfig svg{position:absolute;inset:0;width:100%;height:100%}
+.rsum{font-size:15px;margin-top:6px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:14px 0}
+.cfig{position:relative;height:280px}.cfig svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Find the nearest neighbours: kNN step by step</h1>
+  <p>An interactive walk through the sheet <b>"kNN"</b> of <i>methods.xlsx</i>: classification and regression with k-nearest neighbours in 5 dimensions. Each question allows <b>3 tries</b>; after the third, the answer and its explanation appear. Click any formula cell to see its Excel formula explained.</p>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><span class="chip" id="pnum"></span><span class="chip" id="pscore"></span></div>
+</header>
+<div class="wrap">
+  <main id="flow"></main>
+  <aside>
+    <div class="card">
+      <h3>Distance ruler</h3>
+      <p class="note" style="margin:4px 0 0">The 5-D distances of one point to the 16 training points, laid out on a line. The k nearest are inside the green band.</p>
+      <div class="ctl">
+        <label for="qsel">query point<select id="qsel"></select></label>
+        <label for="ksel">k (also cell C8: green cells in the matrix)<select id="ksel"></select></label>
+      </div>
+      <div class="treebox"><div class="rfig"><svg id="ruler" role="img" aria-label="Training points ordered by distance to the query point"></svg></div></div>
+      <div class="rsum" id="rsum"></div>
+      <div class="legend" style="margin-top:8px"><span style="--c:var(--c0)">class 0</span><span style="--c:var(--c1)">class 1</span><span style="--c:var(--nb);--b:var(--green)">k nearest</span></div>
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><span id="score2" class="side-now"></span><button class="ghost" id="reset">Start over</button></div></div>
+  </aside>
+</div>
+<script>
+{
+/* ---------------- data: sheet rows 12–35 (point, set, x1..x5, class, y) ---------------- */
+const P=[["P1", "train", 4.7, 4.4, 3.8, 4.4, 6.2, 0, 19.6], ["P2", "train", 4.5, 5.6, 7.3, 3.2, 6.7, 0, 15.2], ["P3", "train", 3.4, 5.9, 5.9, 2.7, 7, 0, 15], ["P4", "train", 5.1, 3, 5.9, 6.3, 4, 1, 14.6], ["P5", "train", 6.9, 4.2, 3.1, 5.5, 3.8, 1, 27.9], ["P6", "train", 6.8, 8.6, 1.3, 3.5, 5, 1, 33.1], ["P7", "train", 6, 7.1, 2.3, 4.3, 4.9, 1, 26.4], ["P8", "train", 8, 5.5, 4.5, 3, 4.2, 1, 27.3], ["P9", "train", 7.8, 4.7, 5.9, 5.9, 7.5, 0, 19.4], ["P10", "train", 7.1, 6.5, 4.1, 1.3, 9.7, 1, 28], ["P11", "train", 4.3, 3.8, 6, 3.2, 9.2, 0, 8.9], ["P12", "train", 2.2, 6.4, 3.5, 2.1, 4.7, 0, 19], ["P13", "train", 4.6, 4.8, 4.8, 5.6, 2.8, 0, 17.6], ["P14", "train", 6.9, 5.3, 5.5, 6.9, 2.8, 1, 18.6], ["P15", "train", 4.6, 3.8, 5.7, 4.8, 3.3, 0, 7.2], ["P16", "train", 5.5, 7.1, 4.6, 3.8, 3.9, 1, 26.8], ["P17", "valid", 6.7, 5.7, 6.6, 4.1, 4.6, 1, 21.9], ["P18", "valid", 2.7, 1, 4.4, 3.7, 4.7, 0, 2.8], ["P19", "valid", 7.5, 6.2, 4, 5.2, 7.2, 1, 30.7], ["P20", "valid", 5, 1.5, 5, 4.8, 7, 0, 9.6], ["P21", "valid", 5, 2.8, 4.6, 7, 3.6, 0, 14.3], ["P22", "valid", 5.9, 5.4, 2.1, 6.9, 6.7, 1, 27], ["P23", "valid", 3.4, 4.5, 4.4, 7.1, 6.2, 1, 8], ["P24", "valid", 2.1, 2.5, 5.5, 4.6, 6.2, 0, 2.3]];
+const N=P.length,NT=16,KS=[1,3,5,7,9,11,13,15],KC="CDEFGHIJ";
+const L=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const col=c=>{let n=0;for(const ch of c)n=n*26+ch.charCodeAt(0)-64;return n-1};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2=x=>x.toFixed(2),f3=x=>x.toFixed(3);
+const D=P.map(p=>P.slice(0,NT).map(t=>Math.sqrt(p.slice(2,7).reduce((s,v,i)=>s+(v-t[2+i])**2,0))));
+const kth=(i,k)=>D[i].slice().sort((a,b)=>a-b)[k-1];
+const nbrs=(i,k)=>{const t=kth(i,k);return D[i].map((d,j)=>d<=t?j:-1).filter(j=>j>=0)};
+const votes=(i,k)=>nbrs(i,k).filter(j=>P[j][7]===1).length;
+const pred=(i,k)=>votes(i,k)>k/2?1:0;
+const err=(i,k)=>Math.abs(pred(i,k)-P[i][7]);
+const yhat=(i,k)=>{const n=nbrs(i,k);return n.reduce((s,j)=>s+P[j][8],0)/n.length};
+const sq=(i,k)=>(yhat(i,k)-P[i][8])**2;
+const trErr=k=>P.slice(0,NT).reduce((s,_,i)=>s+err(i,k),0),vaErr=k=>P.slice(NT).reduce((s,_,i)=>s+err(NT+i,k),0);
+const trMSE=k=>P.slice(0,NT).reduce((s,_,i)=>s+sq(i,k),0)/NT,vaMSE=k=>P.slice(NT).reduce((s,_,i)=>s+sq(NT+i,k),0)/(N-NT);
+const Q=16;   // P17, the first validation point
+const ord=D[Q].map((d,j)=>[d,j]).sort((a,b)=>a[0]-b[0]);
+
+/* ---------------- sheet builders (same cells and formulas as the workbook) ---------------- */
+function kSheet(){const cells=[{c:"A",v:"Values of k",cls:"lab"}].concat(KS.map((k,j)=>({c:KC[j],v:k,cls:"n"})));
+ return {title:"Settings (rows 7–8): the k values to try",cols:"ABCDEFGHIJ",ans:{},sel:null,rows:[{r:7,cells},{r:8,cells:[{c:"A",v:"Highlight neighbours for k =",cls:"lab"},{c:"C",v:"→ ruler",cls:"n"}]}]}}
+function dataSheet(){const cols="ABCDEFGHI",rows=[{r:11,h:1,cells:["point","set","x1","x2","x3","x4","x5","class","y (value)"].map((t,i)=>({c:cols[i],v:t}))}];
+ P.forEach((p,i)=>rows.push({r:12+i,cells:p.map((v,j)=>({c:cols[j],v,n:j>=2,cls:(i>=NT?"val ":"")+(j===7?"c"+v:"")}))}));
+ return {title:"1. Data – 24 points in 5-D (16 training, 8 validation, shaded)",cols,ans:{},sel:null,rows}}
+const MR=43;   // first row of the distance matrix
+function distSheet(ans){const cols="AB"+"CDEFGHIJKLMNOPQR",rows=[];
+ rows.push({r:39,cells:[{c:"A",v:"training point →",cls:"h"},{c:"B",v:"",cls:"h"}].concat(P.slice(0,NT).map((p,j)=>({c:L(2+j),v:p[0],f:`=A${12+j}`,cls:"h",m:"Name of the training point in this column (copied from the data)."})))});
+ rows.push({r:40,cells:[{c:"A",v:"its class →",cls:"h"},{c:"B",v:"",cls:"h"}].concat(P.slice(0,NT).map((p,j)=>({c:L(2+j),v:p[7],f:`=H${12+j}`,cls:"h c"+p[7],m:"Class of this training point – used for the votes."})))});
+ rows.push({r:41,cells:[{c:"A",v:"its y →",cls:"h"},{c:"B",v:"",cls:"h"}].concat(P.slice(0,NT).map((p,j)=>({c:L(2+j),v:p[8],f:`=I${12+j}`,cls:"h",m:"Value y of this training point – used for the regression average."})))});
+ rows.push({r:42,h:1,cells:[{c:"A",v:"query point"},{c:"B",v:"set"}].concat(P.slice(0,NT).map((p,j)=>({c:L(2+j),v:"d(·, "+p[0]+")"})))});
+ P.forEach((p,i)=>{const r=MR+i;rows.push({r,cells:[{c:"A",v:p[0],f:`=A${12+i}`,cls:"lab"+(i>=NT?" val":""),m:"Name of the query point of this row."},{c:"B",v:p[1],f:`=B${12+i}`,cls:i>=NT?"val":"",m:"train or valid."}].concat(D[i].map((d,j)=>({c:L(2+j),v:f2(d),n:1,f:`=SQRT(SUMXMY2($C${12+i}:$G${12+i},$C$${12+j}:$G$${12+j}))`,m:`Euclidean distance between ${p[0]} (row ${12+i}) and training point ${P[j][0]} (row ${12+j}) over the 5 features.`,nb:{i,j}})))})});
+ return {n:18,title:"2. Distance matrix – every point (rows) to every TRAINING point (columns)",cols,ans,sel:Object.keys(ans)[0]||"D"+MR,rows,dist:1}}
+const CR=72,RR=103;
+function clsSheet(ans){const cols=[...Array(27)].map((_,i)=>L(i)).join(""),rows=[];
+ rows.push({r:70,cells:[{c:"A",v:"",cls:"h"},{c:"B",v:"",cls:"h"},{c:"C",v:"",cls:"h"},{c:"D",span:8,v:"# of the k nearest with class 1",cls:"h"},{c:"L",span:8,v:"predicted class = (votes > k/2)",cls:"h"},{c:"T",span:8,v:"misclassified = |predicted − true|",cls:"h"}]});
+ rows.push({r:71,h:1,cells:[{c:"A",v:"point"},{c:"B",v:"set"},{c:"C",v:"true class"}].concat([3,11,19].flatMap(b=>KS.map((k,j)=>({c:L(b+j),v:"k = "+k}))))});
+ P.forEach((p,i)=>{const r=CR+i,mr=MR+i,row=`$C${mr}:$R${mr}`;const cells=[{c:"A",v:p[0],f:`=A${12+i}`,cls:"lab"+(i>=NT?" val":"")},{c:"B",v:p[1],f:`=B${12+i}`,cls:i>=NT?"val":""},{c:"C",v:p[7],f:`=H${12+i}`,cls:"c"+p[7],m:"The true class of this point."}];
+  KS.forEach((k,j)=>{const K=KC[j];
+   cells.push({c:L(3+j),v:votes(i,k),n:1,f:`=COUNTIFS(${row},"<="&SMALL(${row},${K}$7),$C$40:$R$40,1)`,m:`Votes for class 1: how many of the ${k} nearest training points of ${p[0]} have class 1.`});
+   cells.push({c:L(11+j),v:pred(i,k),n:1,f:`=(${L(3+j)}${r}>${K}$7/2)*1`,m:`Predicted class: 1 if more than half of the ${k} neighbours vote 1, else 0.`});
+   cells.push({c:L(19+j),v:err(i,k),n:1,f:`=ABS(${L(11+j)}${r}-$C${r})`,m:"1 if the prediction differs from the true class (a mistake), else 0.",cls:err(i,k)?"bad1":""});});
+  rows.push({r,cells})});
+ [["training misclassifications (of 16)",0,NT-1,96],["validation misclassifications (of 8)",NT,N-1,97]].forEach(([t,a,b,r])=>rows.push({r,cells:[{c:"A",span:19,v:t,cls:"sum"}].concat(KS.map((k,j)=>({c:L(19+j),v:a?vaErr(k):trErr(k),n:1,cls:"sum",f:`=SUM(${L(19+j)}${CR+a}:${L(19+j)}${CR+b})`,m:"Number of mistakes = sum of the 0/1 column."})))}));
+ return {n:27,title:"3. Classification – votes, predicted class and mistakes for each k",cols,ans,sel:Object.keys(ans)[0]||"F"+(CR+Q),rows}}
+function regSheet(ans){const cols=[...Array(19)].map((_,i)=>L(i)).join(""),rows=[];
+ rows.push({r:101,cells:[{c:"A",v:"",cls:"h"},{c:"B",v:"",cls:"h"},{c:"C",v:"",cls:"h"},{c:"D",span:8,v:"ŷ = mean of y over the k nearest training points",cls:"h"},{c:"L",span:8,v:"squared error (ŷ − y)²",cls:"h"}]});
+ rows.push({r:102,h:1,cells:[{c:"A",v:"point"},{c:"B",v:"set"},{c:"C",v:"true y"}].concat([3,11].flatMap(b=>KS.map((k,j)=>({c:L(b+j),v:"k = "+k}))))});
+ P.forEach((p,i)=>{const r=RR+i,mr=MR+i,row=`$C${mr}:$R${mr}`;const cells=[{c:"A",v:p[0],f:`=A${12+i}`,cls:"lab"+(i>=NT?" val":"")},{c:"B",v:p[1],f:`=B${12+i}`,cls:i>=NT?"val":""},{c:"C",v:p[8],f:`=I${12+i}`,n:1,m:"The true value y of this point."}];
+  KS.forEach((k,j)=>{const K=KC[j];
+   cells.push({c:L(3+j),v:f2(yhat(i,k)),n:1,f:`=AVERAGEIFS($C$41:$R$41,${row},"<="&SMALL(${row},${K}$7))`,m:`ŷ: plain average of the y values of the ${k} nearest training points of ${p[0]}.`});
+   cells.push({c:L(11+j),v:f2(sq(i,k)),n:1,f:`=(${L(3+j)}${r}-$C${r})^2`,m:"Squared error: (prediction − true value)²."});});
+  rows.push({r,cells})});
+ [["training MSE (average over 16 points)",0,NT-1,127],["validation MSE (average over 8 points)",NT,N-1,128]].forEach(([t,a,b,r])=>rows.push({r,cells:[{c:"A",span:11,v:t,cls:"sum"}].concat(KS.map((k,j)=>({c:L(11+j),v:f2(a?vaMSE(k):trMSE(k)),n:1,cls:"sum",f:`=AVERAGE(${L(11+j)}${RR+a}:${L(11+j)}${RR+b})`,m:"Mean squared error = average of the squared errors."})))}));
+ return {n:19,title:"4. Regression – predicted value ŷ and squared error for each k",cols,ans,sel:Object.keys(ans)[0]||"F"+(RR+Q),rows}}
+function sumSheet(ans){const cols="ABCDEFG",rows=[{r:132,h:1,cells:["k","train misclassified","train error rate","valid misclassified","valid error rate","train MSE","valid MSE"].map((t,i)=>({c:cols[i],v:t}))}];
+ KS.forEach((k,j)=>{const r=133+j,T=L(19+j),M=L(11+j);rows.push({r,cells:[{c:"A",v:k,f:`=${KC[j]}$7`,n:1,m:"The k of this row (from row 7)."},{c:"B",v:trErr(k),n:1,f:`=${T}96`,m:"Training mistakes for this k (from row 96)."},{c:"C",v:Math.round(100*trErr(k)/NT)+"%",n:1,f:`=B${r}/16`,m:"Error rate = mistakes ÷ 16 training points."},{c:"D",v:vaErr(k),n:1,f:`=${T}97`,m:"Validation mistakes for this k (from row 97)."},{c:"E",v:Math.round(100*vaErr(k)/8)+"%",n:1,f:`=D${r}/8`,m:"Error rate = mistakes ÷ 8 validation points."},{c:"F",v:f2(trMSE(k)),n:1,f:`=${M}127`,m:"Training MSE for this k (row 127)."},{c:"G",v:f2(vaMSE(k)),n:1,f:`=${M}128`,m:"Validation MSE for this k (row 128)."}]})});
+ const bc=KS[KS.map(vaErr).indexOf(Math.min(...KS.map(vaErr)))],br=KS[KS.map(vaMSE).indexOf(Math.min(...KS.map(vaMSE)))];
+ rows.push({r:141,cells:[{c:"A",span:5,v:"best k on validation – classification (fewest misclassified)",cls:"ig"},{c:"F",v:bc,n:1,cls:"ig",f:"=INDEX(A133:A140,MATCH(MIN(D133:D140),D133:D140,0))",m:"The k whose validation mistakes are smallest (the first one if several tie)."}]});
+ rows.push({r:142,cells:[{c:"A",span:5,v:"best k on validation – regression (lowest MSE)",cls:"ig"},{c:"F",v:br,n:1,cls:"ig",f:"=INDEX(A133:A140,MATCH(MIN(G133:G140),G133:G140,0))",m:"The k whose validation MSE is smallest."}]});
+ return {title:"5. Summary – error vs. k for training and validation",cols,ans,sel:Object.keys(ans)[0]||"F141",rows}}
+
+/* ---------------- Excel function notes ---------------- */
+const FN=[[/SUMXMY2\(/,"<b>SUMXMY2</b>(range1, range2) = Σ (x − y)²: subtracts the two ranges cell by cell, squares each difference and adds them up. Here: the squared differences of the 5 features."],
+[/SQRT\(/,"<b>SQRT</b>(x) is the square root. √(sum of squared differences) is the Euclidean distance."],
+[/COUNTIFS\(/,"<b>COUNTIFS</b>(range1, criterion1, range2, criterion2) counts the columns where both conditions hold: the distance is ≤ the k-th smallest (one of the k nearest) AND the class in row 40 is 1."],
+[/AVERAGEIFS\(/,"<b>AVERAGEIFS</b>(average_range, criteria_range, criterion) averages the cells of row 41 (the y values) only in the columns where the distance is ≤ the k-th smallest – the k nearest neighbours."],
+[/SMALL\(/,"<b>SMALL</b>(range, k) returns the k-th smallest value: SMALL(row, 5) is the distance to the 5th nearest neighbour."],
+[/"<="&/,"<b>\"&lt;=\"&amp;SMALL(…)</b> glues the text \"&lt;=\" to a number, giving a condition such as \"&lt;=3.534\" that COUNTIFS/AVERAGEIFS understand."],
+[/ABS\(/,"<b>ABS</b>(x) drops the minus sign. |predicted − true| is 1 for a mistake and 0 for a correct prediction."],
+[/\)\*1$/,"<b>(test)*1</b>: a comparison gives TRUE or FALSE; multiplying by 1 turns it into 1 or 0."],
+[/AVERAGE\(/,"<b>AVERAGE</b>(range) is the mean of the numbers in the range."],
+[/=SUM\(/,"<b>SUM</b>(range) adds up the numbers in the range."],
+[/\^2/,"<b>^2</b> squares a number."],
+[/INDEX\(/,"<b>INDEX</b>(range, n) returns the n-th item of the range."],
+[/MATCH\(/,"<b>MATCH</b>(value, range, 0) returns the position of the value in the range (the first one if it appears several times)."],
+[/MIN\(/,"<b>MIN</b>(range) returns the smallest number."],
+[/\$/,"<b>$</b> fixes what follows it when the formula is copied: <code>$C$40:$R$40</code> never moves; in <code>$C43:$R43</code> the columns are fixed but the row moves down with each query point; <code>C$7</code> keeps row 7 (the k values) while the column moves."]];
+function explain(cell,ref){let out=`<div><b>${ref}</b>: ${cell.m||""}</div>`;const f=cell.f;if(!f)return out;const items=[];
+ if(/^=[A-Z]+\d+$/.test(f))items.push(`<b>=${f.slice(1)}</b> just shows the value of another cell.`);
+ if(/^=[A-Z]+\$\d+$/.test(f))items.push(`<b>=${f.slice(1)}</b> shows the value of another cell; the $ keeps its row fixed.`);
+ for(const [re,t] of FN)if(re.test(f))items.push(t);
+ if(/[A-Z]\d+\/\d+$/.test(f))items.push("<b>/</b> divides: mistakes ÷ number of points = error rate.");
+ return out+(items.length?`<ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>`:"")}
+
+/* ---------------- exercise script ---------------- */
+const B=[];const add=(t,o)=>B.push(Object.assign({t},o));
+const num=(id,step,text,fields,hint,explain)=>add("q",{id,step,kind:"num",text,fields,hint,explain});
+const PAT=[2,1,3,0,1,3,2,0,3,1,0,2];let nch=0;
+const place=(opts,ok)=>{const p=PAT[nch++%PAT.length]%opts.length,others=opts.filter((_,i)=>i!==ok),out=others.slice(0,p).concat([opts[ok]],others.slice(p));return [out,p]};
+const ch=(id,step,text,opts,ok,hint,explain)=>{const [o,p]=place(opts,ok);add("q",{id,step,kind:"ch",text,opts:o,ok:p,hint,explain})};
+const T=(step,html)=>add("txt",{step,html});
+const S=(step,sheet)=>add("sheet",{step,sheet});
+const nb5=ord.slice(0,5).map(x=>x[1]);
+
+add("step",{step:0,html:"<small>Step 0</small><h2>The data: 24 points in 5 dimensions</h2>"});
+T(0,`<p>Every point has 5 features (x1 … x5), a <b>class</b> (0 or 1, for classification) and a <b>value y</b> (for regression). The first 16 points are the <b>training set</b>: they are the only ones that can be neighbours. The last 8 (shaded) are the <b>validation set</b>: we predict them to see how well kNN works on points it has not seen.</p><p>kNN has no training phase: to predict a point, find the k training points closest to it and let them vote (class) or average their y (value).</p>`);
+S(0,kSheet());S(0,dataSheet());
+num("q1",0,"How many of the 16 training points belong to class 1? (column H, rows 12–27)",[["class 1",P.slice(0,NT).filter(p=>p[7]===1).length,0]],"Count the 1s in column H for the rows whose set is train.",`${P.slice(0,NT).filter(p=>p[7]===1).length} of the 16 training points are class 1, so the classes are balanced. In Excel you could count them with <code>=COUNTIFS($B$12:$B$35,"train",$H$12:$H$35,1)</code>.`);
+ch("x1",0,"What is the role of the validation points (P17–P24)?",["They are predicted, but never used as neighbours","They are used as neighbours, but never predicted","They are ignored completely","They decide the value of k automatically"],0,"Look at the columns of the distance matrix: which points appear there?","Only the 16 training points are possible neighbours (the 16 columns of the distance matrix). The validation points are only predicted – that tells us how kNN does on new data.");
+
+add("step",{step:1,html:"<small>Step 1</small><h2>Distances between points</h2>"});
+T(1,"<p>The distance between two points is the Euclidean distance over the 5 features: subtract feature by feature, square, add, take the square root. The matrix below has one row per point (all 24) and one column per training point (16).</p>");
+S(1,distSheet({D43:"q2",C43:"q3"}));
+num("q2",1,`Compute the distance between P1 and P2 (cell D43). P1 = (${P[0].slice(2,7).join(", ")}), P2 = (${P[1].slice(2,7).join(", ")}).`,[["d(P1, P2)",D[0][1],0.01]],"Differences: 0.2, −1.2, −3.5, 1.2, −0.5. Square them, add, take the square root.",`Squared differences 0.04 + 1.44 + 12.25 + 1.44 + 0.25 = 15.42, and √15.42 = <b>${f3(D[0][1])}</b>. Excel: <code>=SQRT(SUMXMY2($C12:$G12,$C$13:$G$13))</code>.`);
+ch("x2",1,"Excel check: what does SUMXMY2(range1, range2) compute?",["The sum of the squared differences (x − y)²","The sum of all cells in both ranges","The square of the sum of the differences","The largest difference between the two ranges"],0,"Read the name: SUM of X Minus Y, squared.","SUMXMY2 = <b>SUM</b> of (<b>X M</b>inus <b>Y</b>)<b>²</b>: it pairs the cells, subtracts, squares and adds. SQRT then turns it into the distance.");
+num("q3",1,"What is in cell C43, the distance of P1 to itself?",[["d(P1, P1)",0,0]],"All five differences are zero.","<b>0</b>. Every training point is its own nearest neighbour. That is why, with k = 1, every training point is predicted perfectly (training error 0) – a warning sign that training error is too optimistic.");
+ch("x3",1,"Excel check: the first range in the distance formulas is written $C12:$G12. What do the $ signs before C and G do?",["They keep the columns C–G fixed, while the row may change when the formula is copied down","They keep the row 12 fixed","They turn the values into money","They make the range absolute in both directions"],0,"The $ sits only in front of the letters, not the numbers.","A $ in front of the letter locks the column, a $ in front of the number locks the row. $C12:$G12 always reads the 5 feature columns C–G, but copied one row down it becomes $C13:$G13 – the next query point.");
+
+add("step",{step:2,html:"<small>Step 2</small><h2>Classify one validation point: P17 with k = 5</h2>"});
+T(2,`<p>P17 = (${P[Q].slice(2,7).join(", ")}), true class <b>${P[Q][7]}</b>, true y = <b>${P[Q][8]}</b>. Its distances are row ${MR+Q} of the matrix above (its green shading is switched off until you have answered).</p>`);
+ch("q4",2,"Which training point is nearest to P17?",["P8","P16","P2","P13"].map(x=>x),0,"Find the smallest number in row 59 of the distance matrix.",`P8 at distance ${f3(ord[0][0])}; next come P16 (${f3(ord[1][0])}) and P2 (${f3(ord[2][0])}).`);
+num("q5",2,"What is the 5th smallest distance in P17's row – that is, SMALL($C59:$R59, 5)?",[["5th smallest",ord[4][0],0.005]],"Sort the 16 distances of row 59 from small to large and take the 5th.",`The five nearest are ${nb5.map(j=>P[j][0]+" ("+f3(D[Q][j])+")").join(", ")}. The 5th smallest is <b>${f3(ord[4][0])}</b>: every training point with distance ≤ ${f3(ord[4][0])} is one of the 5 nearest.`);
+ch("x4",2,"Excel check: the votes formula uses the criterion \"<=\"&SMALL($C59:$R59,E$7). What does it produce for k = 5?",[`The text "<=${f3(ord[4][0])}…", a condition COUNTIFS can use`,"The number 5","TRUE or FALSE","The sum of the 5 smallest distances"],0,"& glues pieces of text together.",`SMALL(…, 5) gives ${f3(ord[4][0])}, and "&lt;="&amp; turns it into the condition text "&lt;=${f3(ord[4][0])}…". COUNTIFS then counts the columns whose distance meets it AND whose class (row 40) is 1.`);
+num("q6",2,"Among P17's 5 nearest neighbours, how many have class 1? (cell F88)",[["votes for 1",votes(Q,5),0]],`The 5 nearest are ${nb5.map(j=>P[j][0]).join(", ")}; look up their classes in column H (or row 40).`,`Classes: ${nb5.map(j=>P[j][0]+" = "+P[j][7]).join(", ")} → <b>${votes(Q,5)}</b> votes for class 1.`);
+ch("q7",2,"So what class does kNN (k = 5) predict for P17? (cell N88)",["1","0"],pred(Q,5)===1?0:1,"More than half of 5 votes means at least 3.",`${votes(Q,5)} of 5 votes > 2.5 → predicted class <b>${pred(Q,5)}</b>. Excel: <code>=(F88>E$7/2)*1</code>.`);
+ch("q8",2,"P17's true class is 1. Is it misclassified with k = 5? (cell V88)",["No – the prediction is correct (V88 = 0)","Yes – it is a mistake (V88 = 1)"],err(Q,5)?1:0,"Compare the predicted class with the true class.","Predicted 1, true 1 → correct. V88 = ABS(N88 − C88) = <b>0</b>.");
+ch("x5",2,"Excel check: what does (F88>E$7/2)*1 give when F88 > E7/2 is TRUE?",["1","TRUE","0","An error"],0,"In Excel TRUE behaves like 1 in arithmetic.","The comparison gives TRUE or FALSE; multiplying by 1 turns TRUE into <b>1</b> and FALSE into 0, so the predicted class is a number that can be compared and summed.");
+
+add("step",{step:3,html:"<small>Step 3</small><h2>All points, all k: count the mistakes</h2>"});
+T(3,"<p>The same three formulas, copied to every point and every k, give the table below. Mistakes are marked 1; the two bottom rows add them up separately for the training and the validation points.</p>");
+S(3,clsSheet({T96:"q9",V97:"q10"}));
+num("q9",3,"How many training points are misclassified with k = 1? (cell T96)",[["mistakes",trErr(1),0]],"With k = 1, the nearest neighbour of a training point is …","<b>0</b>: each training point is its own nearest neighbour (distance 0), so it simply copies its own class. A perfect training score here says nothing about new data.");
+num("q10",3,"How many validation points are misclassified with k = 5? (cell V97)",[["mistakes",vaErr(5),0]],"Add up the 1s in column V for rows 88–95.",`<b>${vaErr(5)}</b> of the 8 validation points (${P.slice(NT).map((p,i)=>err(NT+i,5)?p[0]:null).filter(Boolean).join(" and ")}) are misclassified with k = 5.`);
+ch("q11",3,"For which k is the validation error the largest?",["k = 1","k = 5","k = 9","k = 15"],0,"Compare row 97 across the k values.",`k = 1 makes ${vaErr(1)} mistakes out of 8 – the most. A single neighbour is easily fooled by one noisy point.`);
+
+add("step",{step:4,html:"<small>Step 4</small><h2>Regression: predict the value y</h2>"});
+T(4,`<p>For regression, kNN predicts the <b>plain average</b> of the y values of the k nearest training points (as the note in cell M4 says: a simple average, not the distance-weighted one from the lecture).</p>`);
+num("q12",4,`Predict y for P17 with k = 5 (cell F119). The y values of its 5 nearest neighbours are ${nb5.map(j=>P[j][8]).join(", ")}.`,[["ŷ",yhat(Q,5),0.01]],"Add the 5 values and divide by 5.",`(${nb5.map(j=>P[j][8]).join(" + ")}) / 5 = <b>${f2(yhat(Q,5))}</b>. Excel: <code>=AVERAGEIFS($C$41:$R$41,$C59:$R59,"&lt;="&amp;SMALL($C59:$R59,E$7))</code>.`);
+ch("x6",4,"Excel check: in that AVERAGEIFS, which cells are averaged?",["The y values in row 41, only in the columns of the k nearest points","All the distances in row 59","The k smallest distances","All y values of the training set"],0,"The first argument is what gets averaged; the next two say which columns count.","AVERAGEIFS(<b>average_range</b>, criteria_range, criterion): row 41 holds the y of every training point; the criterion keeps only the columns whose distance in row 59 is ≤ the k-th smallest.");
+num("q13",4,`P17's true y is ${P[Q][8]}. What is the squared error (ŷ − y)² for k = 5? (cell N119)`,[["(ŷ − y)²",sq(Q,5),0.02]],`(${f2(yhat(Q,5))} − ${P[Q][8]})².`,`(${f2(yhat(Q,5))} − ${P[Q][8]})² = (${f2(yhat(Q,5)-P[Q][8])})² = <b>${f2(sq(Q,5))}</b>.`);
+num("q14",4,"And with k = 1: what is ŷ for P17? (cell D119)",[["ŷ",yhat(Q,1),0.01]],"With one neighbour the average is just that neighbour's y.",`The nearest point is P8 with y = <b>${yhat(Q,1)}</b>, a squared error of ${f2(sq(Q,1))} – much worse than k = 5 for this point.`);
+S(4,regSheet({}));
+ch("q15",4,"Look at row 128: which k gives the largest validation MSE?",["k = 15","k = 1","k = 5","k = 9"],0,"Compare the validation MSE across k.",`k = 15 (MSE ${f2(vaMSE(15))}): with 15 of the 16 training points as neighbours, every prediction is almost the overall average – far too smooth (underfitting).`);
+
+add("step",{step:5,html:"<small>Step 5</small><h2>Summary: how does the error depend on k?</h2>"});
+S(5,sumSheet({F141:"q17"}));
+add("charts",{step:5});
+ch("q16",5,"What happens with a very small k (k = 1)?",["Overfitting: zero training error but high validation error","Underfitting: high error on both sets","The best possible model","Nothing – k does not matter"],0,"Compare the training and validation columns for k = 1.",`k = 1 memorises the training set (training error 0, training MSE 0) but does worst on validation (${vaErr(1)} mistakes, MSE ${f2(vaMSE(1))}). Large k does the opposite: it smooths too much. The best k lies in between.`);
+num("q17",5,"Classification: k = 3, 5 and 13 all make 2 validation mistakes. Which k does cell F141 report?",[["k",3,0]],"MATCH returns the first position where the minimum appears.","<b>3</b>: MIN finds the smallest number of mistakes (2), MATCH returns its first position in the list (k = 3 comes first), and INDEX returns the k at that position.");
+add("end",{step:5});
+const QS=B.filter(b=>b.t==="q");
+
+/* ---------------- state ---------------- */
+const KEY="knn-ex-v2";
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({st}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const S_=id=>st[id]||(st[id]={tries:0,done:0,ok:0,pick:null,vals:[]});
+const isDone=id=>!!(st[id]&&st[id].done);
+const hk=()=>st._hk||5,qv=()=>st._q??19;
+
+/* ---------------- rendering ---------------- */
+const flow=document.getElementById("flow");
+function sheetHTML(sh,bi){const ans=sh.ans||{};const cells={};for(const row of sh.rows)for(const c of row.cells)cells[c.c+row.r]=c;
+ const cur=(st._sel&&st._sel[bi])||sh.sel,cc=cur&&cells[cur];
+ const bar=cc&&cc.f?`<div class="fx"><div class="ref">${cur}</div><div class="ic">fx</div><div class="f">${esc(cc.f)}</div></div><div class="why">${explain(cc,cur)}</div>`:"";
+ const letters=sh.n?[...Array(sh.n)].map((_,i)=>L(i)):sh.cols.split("");
+ const allow=isDone("q6"),k=hk();
+ let h=`<div class="sheet" data-b="${bi}"><div class="ttl">${esc(sh.title)}</div>${bar}<div class="scroll"><table class="g"><thead><tr><th></th>${letters.map(l=>`<th>${l}</th>`).join("")}</tr></thead><tbody>`;
+ for(const row of sh.rows){h+=`<tr><td class="rn">${row.r}</td>`;let skip=0;
+  for(const Lt of letters){if(skip){skip--;continue}const c=row.cells.find(x=>x.c===Lt);if(!c){h+="<td></td>";continue}
+   const ref=Lt+row.r,q=ans[ref],hidden=q&&!isDone(q);
+   const cls=[row.h?"h":"",c.cls||"",c.n?"n":"",c.f?"fm":"",ref===cur?"on":""];
+   if(c.nb&&!hidden&&(c.nb.i!==Q||allow)&&D[c.nb.i][c.nb.j]<=kth(c.nb.i,k))cls.push("nb");
+   if(c.cls==="bad1")cls.push("bad");
+   if(hidden)cls.push("q");
+   const span=c.span?` colspan="${c.span}"`:"";if(c.span)skip=c.span-1;
+   h+=`<td class="${cls.join(" ").replace("bad1 ","").replace("bad1","").trim()}"${span}${c.f?` data-ref="${ref}"`:""}>${esc(hidden?"?":c.v)}</td>`}
+  h+="</tr>"}
+ return h+"</tbody></table></div></div>"}
+function qHTML(q){const s=S_(q.id),locked=s.done,dots=[0,1,2].map(i=>`<i class="${i<s.tries?(s.ok&&i===s.tries-1?"good":"used"):""}"></i>`).join("");
+ let body="";
+ if(q.kind==="num")body=`<div class="fields">${q.fields.map((f,i)=>`<label for="${q.id}-${i}">${f[0]}<input type="text" inputmode="decimal" id="${q.id}-${i}" value="${esc(s.vals[i]??"")}" ${locked?"disabled":""} autocomplete="off"></label>`).join("")}${locked?"":`<button data-q="${q.id}">Check</button>`}</div>`;
+ else body=`<div class="opts">${q.opts.map((o,i)=>{let c="opt";if(locked&&i===q.ok)c+=" right";else if(locked&&s.pick===i&&!s.ok)c+=" wrong";else if(!locked&&s.wrongs&&s.wrongs.includes(i))c+=" wrong";return `<label class="${c}"><input type="radio" name="${q.id}" value="${i}" ${s.pick===i?"checked":""} ${locked?"disabled":""}><span>${esc(o)}</span></label>`}).join("")}</div>${locked?"":`<div style="margin-top:10px"><button data-q="${q.id}">Check</button></div>`}`;
+ const fmt=f=>f[2]?(f[2]<0.01?f3(f[1]):f2(f[1])):f[1];
+ let fb="";
+ if(s.done&&s.ok)fb=`<div class="fb ok"><p><b>Correct${s.tries>1?" (try "+s.tries+" of 3)":" on the first try"}!</b></p><p>${q.explain}</p></div>`;
+ else if(s.done)fb=`<div class="fb rev"><p><b>That was the last try – here is the answer.</b> ${q.kind==="num"?"Answer: "+q.fields.map(f=>f[0]+" = "+fmt(f)).join(", "):"Answer: "+esc(q.opts[q.ok])}</p><p>${q.explain}</p></div>`;
+ else if(s.tries)fb=`<div class="fb bad"><p><b>Not quite.</b> ${3-s.tries} ${3-s.tries===1?"try":"tries"} left.</p><p>Hint: ${q.hint}</p></div>`;
+ return `<div class="qbox${s.done?" done":""}" id="box-${q.id}"><div class="qhead"><span>Question ${QS.indexOf(q)+1} of ${QS.length}</span><span class="tries" title="tries used">${dots}</span></div><div class="qtext">${q.text}</div>${body}${fb}</div>`}
+function render(){let h="",stop=false;
+ B.forEach((b,i)=>{if(stop)return;
+  if(b.t==="step")h+=`<div class="step">${b.html}</div>`;
+  else if(b.t==="txt")h+=`<div class="txt">${b.html}</div>`;
+  else if(b.t==="sheet")h+=sheetHTML(b.sheet,i);
+  else if(b.t==="charts")h+=`<div class="charts"><div class="card"><h3>Misclassification rate vs. k</h3><div class="cfig"><svg id="ch1" role="img" aria-label="Error rate against k"></svg></div></div><div class="card"><h3>MSE vs. k</h3><div class="cfig"><svg id="ch2" role="img" aria-label="MSE against k"></svg></div></div></div><div class="legend"><span style="--c:var(--c0)">training</span><span style="--c:var(--c1)">validation</span></div>`;
+  else if(b.t==="q"){h+=qHTML(b);if(!isDone(b.id)){stop=true;h+=`<div class="lock">Answer the question above to continue – the next part of the sheet opens after it.</div>`}}
+  else if(b.t==="end"){const ok=QS.filter(q=>st[q.id]&&st[q.id].ok).length,first=QS.filter(q=>st[q.id]&&st[q.id].ok&&st[q.id].tries===1).length;
+   h+=`<div class="qbox done"><h3>Well done – the whole kNN sheet is rebuilt.</h3><p>You solved <b>${ok}</b> of ${QS.length} questions (${first} on the first try). The lesson of the summary: k = 1 overfits, a very large k underfits, and the validation set picks the k in between (here 3–5).</p><button class="ghost" id="reset2">Start over</button></div>`}});
+ h+=guide();flow.innerHTML=h;progress();drawRuler();drawCharts()}
+function progress(){const n=QS.filter(q=>isDone(q.id)).length,ok=QS.filter(q=>st[q.id]&&st[q.id].ok).length;
+ document.getElementById("pbar").style.width=(100*n/QS.length)+"%";
+ document.getElementById("pnum").textContent=`${n} of ${QS.length} questions done`;
+ document.getElementById("pscore").textContent=`${ok} correct · ${n-ok} revealed`;
+ document.getElementById("score2").innerHTML=`<b>${ok}</b> correct, <b>${n-ok}</b> revealed, ${QS.length-n} to go`}
+
+/* ---------------- answers ---------------- */
+function check(id){const q=QS.find(x=>x.id===id),s=S_(id);if(s.done)return;let right;
+ if(q.kind==="num"){s.vals=q.fields.map((f,i)=>document.getElementById(`${id}-${i}`).value.trim());
+  if(s.vals.some(v=>v===""))return flash(id,"Please fill in every box.");
+  right=q.fields.every((f,i)=>{const x=Number(s.vals[i].replace(",","."));return isFinite(x)&&Math.abs(x-f[1])<=(f[2]||0)+1e-9})}
+ else{const sel=document.querySelector(`input[name="${id}"]:checked`);if(!sel)return flash(id,"Please choose an answer.");
+  s.pick=Number(sel.value);right=s.pick===q.ok;if(!right){s.wrongs=s.wrongs||[];if(!s.wrongs.includes(s.pick))s.wrongs.push(s.pick)}}
+ s.tries++;if(right){s.done=1;s.ok=1}else if(s.tries>=3){s.done=1;s.ok=0}
+ save();render();const box=document.getElementById("box-"+id);if(box)box.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+function flash(id,msg){const box=document.getElementById("box-"+id);let f=box.querySelector(".fb.tmp");if(!f){f=document.createElement("div");f.className="fb bad tmp";box.appendChild(f)}f.textContent=msg}
+flow.addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b)return check(b.dataset.q);
+ const td=e.target.closest("td[data-ref]");if(td){const bi=td.closest(".sheet").dataset.b;st._sel=st._sel||{};st._sel[bi]=td.dataset.ref;save();render()}
+ if(e.target.id==="reset2")reset()});
+flow.addEventListener("input",e=>{const t=e.target;if(t.matches("input[type=text]")){const [id,i]=t.id.split("-");S_(id).vals[Number(i)]=t.value;save()}});
+flow.addEventListener("change",e=>{const t=e.target;if(t.matches("input[type=radio]")){S_(t.name).pick=Number(t.value);save()}});
+flow.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[type=text]"))check(e.target.id.split("-")[0])});
+let armed=0;
+function reset(){st={};save();fillSel();render();window.scrollTo({top:0})}
+document.getElementById("reset").addEventListener("click",e=>{if(!armed){armed=1;e.target.textContent="Click again to confirm";setTimeout(()=>{armed=0;e.target.textContent="Start over"},3000);return}armed=0;e.target.textContent="Start over";reset()});
+
+/* ---------------- distance ruler ---------------- */
+const qsel=document.getElementById("qsel"),ksel=document.getElementById("ksel"),svg=document.getElementById("ruler");
+function fillSel(){qsel.innerHTML=P.map((p,i)=>`<option value="${i}">${p[0]} (${p[1]})</option>`).join("");qsel.value=qv();
+ ksel.innerHTML=KS.map(k=>`<option value="${k}">${k}</option>`).join("");ksel.value=hk()}
+qsel.addEventListener("change",()=>{st._q=Number(qsel.value);save();drawRuler()});
+ksel.addEventListener("change",()=>{st._hk=Number(ksel.value);save();render()});
+function drawRuler(){const W=svg.clientWidth||400,H=svg.clientHeight||250;if(!W)return;
+ const i=qv(),k=hk(),sum=document.getElementById("rsum");
+ if(i===Q&&!isDone("q14")){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="15" fill="var(--muted)">P17 unlocks after the questions about it.</text>`;sum.innerHTML="";return}
+ const pad=26,max=Math.ceil(Math.max(...D[i])),x=d=>pad+d/max*(W-2*pad),base=H-34,t=kth(i,k);
+ const o=D[i].map((d,j)=>[d,j]).sort((a,b)=>a[0]-b[0]),lanes=[];let s="";
+ s+=`<rect x="${x(0)-10}" y="12" width="${x(t)-x(0)+20}" height="${base-4}" rx="8" fill="var(--nb)"/>`;
+ s+=`<line x1="${x(0)}" x2="${x(max)}" y1="${base}" y2="${base}" stroke="var(--muted)" stroke-width="1.5"/>`;
+ for(let v=0;v<=max;v++)s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${base}" y2="${base+5}" stroke="var(--muted)"/><text x="${x(v)}" y="${base+20}" text-anchor="middle" font-size="13" fill="var(--muted)">${v}</text>`;
+ for(const [d,j] of o){const px=x(d);let ln=0;while(lanes[ln]!==undefined&&px-lanes[ln]<30)ln++;lanes[ln]=px;
+  const py=base-16-ln*30,c=P[j][7]?"var(--c1)":"var(--c0)",inK=d<=t;
+  s+=`<circle cx="${px}" cy="${py}" r="7" fill="${c}" stroke="${inK?"var(--green)":"none"}" stroke-width="2.5"/><text x="${px}" y="${py-11}" text-anchor="middle" font-size="13" font-weight="${inK?700:400}" fill="var(--ink)">${P[j][0].slice(1)}</text>`}
+ s+=`<text x="${x(0)}" y="${H-2}" font-size="13" fill="var(--muted)">distance from ${P[i][0]} →</text>`;
+ svg.innerHTML=s;
+ const v=votes(i,k);sum.innerHTML=`${P[i][0]} (true class <b class="c${P[i][7]}">${P[i][7]}</b>, y = ${P[i][8]}): ${v} of ${k} neighbours vote 1 → predicted class <b class="c${pred(i,k)}">${pred(i,k)}</b>${err(i,k)?" <b style='color:var(--red)'>(wrong)</b>":" (right)"}; ŷ = ${f2(yhat(i,k))}.`}
+const ro=new ResizeObserver(drawRuler);ro.observe(svg);
+
+/* ---------------- summary charts ---------------- */
+function line(svgEl,a,b,fmt,ymax){if(!svgEl)return;const W=svgEl.clientWidth,H=svgEl.clientHeight;if(!W)return;
+ const l=44,r=14,tp=12,bt=34,x=k=>l+(k-1)/14*(W-l-r),y=v=>tp+(1-v/ymax)*(H-tp-bt);let s="";
+ for(let g=0;g<=4;g++){const v=ymax*g/4;s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--muted)">${fmt(v)}</text>`}
+ KS.forEach(k=>{s+=`<text x="${x(k)}" y="${H-12}" text-anchor="middle" font-size="13" fill="var(--muted)">${k}</text>`});
+ for(const [vals,c] of [[a,"var(--c0)"],[b,"var(--c1)"]]){s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${KS.map((k,j)=>x(k)+","+y(vals[j])).join(" ")}"/>`;KS.forEach((k,j)=>s+=`<circle cx="${x(k)}" cy="${y(vals[j])}" r="4.5" fill="${c}"/>`)}
+ s+=`<text x="${W-r}" y="${H-0}" text-anchor="end" font-size="13" fill="var(--muted)">k</text>`;svgEl.innerHTML=s}
+function drawCharts(){line(document.getElementById("ch1"),KS.map(k=>trErr(k)/NT),KS.map(k=>vaErr(k)/8),v=>Math.round(v*100)+"%",0.6);
+ line(document.getElementById("ch2"),KS.map(trMSE),KS.map(vaMSE),v=>Math.round(v),140)}
+const ro2=new ResizeObserver(()=>drawCharts());ro2.observe(flow);
+
+/* ---------------- Excel guide ---------------- */
+function guide(){return `<section class="guide"><h2>The computations and the Excel functions in this sheet</h2>
+<div class="txt"><p><b>Distance</b>: d = √(Σ (difference of each feature)²). <b>Classification</b>: the k training points with the smallest distances vote; the class with more than half of the votes wins (odd k avoids ties). <b>Regression</b>: the prediction ŷ is the plain average of the k neighbours' y. <b>Errors</b>: a 0/1 mistake per point for classification, (ŷ − y)² for regression, summed or averaged separately over the training and validation points.</p></div>
+<dl>
+<dt>=A12, =H12</dt><dd>A cell reference: shows the value of another cell (row 39–41 of the matrix copy the names, classes and y values of the training points).</dd>
+<dt>$C$40:$R$40 · $C43:$R43 · C$7</dt><dd>The $ locks what follows it when the formula is copied: both column and row, only the columns, or only the row. This lets one formula be copied across the whole table.</dd>
+<dt>SUMXMY2(r1, r2)</dt><dd>Σ (x − y)²: the sum of the squared differences of two ranges.</dd>
+<dt>SQRT(x)</dt><dd>Square root – turns the sum of squares into the distance.</dd>
+<dt>SMALL(range, k)</dt><dd>The k-th smallest value in the range: the distance to the k-th nearest neighbour.</dd>
+<dt>"&lt;="&amp;value</dt><dd>&amp; glues text together, building a condition such as "&lt;=3.534" for COUNTIFS or AVERAGEIFS.</dd>
+<dt>COUNTIFS(r1, c1, r2, c2)</dt><dd>Counts the cells where all conditions hold: distance ≤ k-th smallest AND class = 1 → the votes for class 1.</dd>
+<dt>(test)*1</dt><dd>A comparison gives TRUE/FALSE; ×1 turns it into 1/0 (the predicted class).</dd>
+<dt>ABS(x)</dt><dd>Absolute value: |predicted − true| is 1 for a mistake, 0 otherwise.</dd>
+<dt>AVERAGEIFS(avg_range, r, c)</dt><dd>Average of the y values (row 41) only in the columns that meet the condition – the k nearest neighbours.</dd>
+<dt>(a − b)^2</dt><dd>^ is "to the power of": the squared error.</dd>
+<dt>SUM · AVERAGE</dt><dd>Total number of mistakes; mean squared error (MSE).</dd>
+<dt>INDEX · MATCH · MIN</dt><dd><code>=INDEX(A133:A140,MATCH(MIN(D133:D140),D133:D140,0))</code>: the smallest error, its first position, and the k at that position.</dd>
+<dt>Green cells (conditional formatting)</dt><dd>The sheet shades a distance green when <code>RANK(C43,$C43:$R43,1)&lt;=$C$8</code>: its rank from small to large is within the k chosen in C8 (here: the k selector in the ruler panel).</dd>
+</dl></section>`}
+
+fillSel();
+const start=d=>{if(d&&d.st)st=d.st;fillSel();render()};
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>

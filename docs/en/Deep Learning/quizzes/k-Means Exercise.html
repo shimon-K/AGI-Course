@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k-Means Exercise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a patient tutor beside a spreadsheet
+   IDEA the workbook itself: real cell addresses, a formula bar, yellow "?" cells to fill in
+   PICTURE a 2-D view (x1, x2) of the 15 points, coloured by cluster, with the centroids moving iteration by iteration
+   COLOUR white sheet, spreadsheet green band, yellow answer cells; clusters red, green, blue as in the sheet
+   TYPE Archivo for headings, Source Sans 3 for text, JetBrains Mono for formulas
+   LAYOUT laptop: exercise left, sticky cluster view right; phone: cluster view first, then the exercise */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101412);--ink:light-dark(#14201a,#e6eee8);--muted:light-dark(#56645b,#9fb0a5);--green:light-dark(#1d6b3c,#4cbf7a);--band:light-dark(#1d6b3c,#14361f);--bandink:#ffffff;--grid:light-dark(#d6ddd8,#2c3631);--head:light-dark(#edf1ee,#1a221e);--panel:light-dark(#f5f8f6,#151b18);--yel:light-dark(#ffe45c,#5a4b00);--yelink:light-dark(#3a3000,#ffe99a);--red:light-dark(#b42318,#ff8a7a);--redbg:light-dark(#fdecea,#3a1512);--ok:light-dark(#1d6b3c,#6fdc98);--okbg:light-dark(#e6f4ea,#11301d);--sel:light-dark(#1d6b3c,#4cbf7a);--decf:light-dark(#d6eadc,#1c3a27);--leafy:light-dark(#c9ebd4,#1e4a2c);--leafn:light-dark(#f8d3cf,#4a1d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;margin-top:8px}
+h3{font-size:18px;font-weight:700}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--head);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--green)}
+header{background:var(--band);color:var(--bandink);padding:28px max(4vw,16px) 22px}
+header p{max-width:880px;margin:10px 0 0;font-size:17px;opacity:.95}
+.prog{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px;font-weight:600}
+.bar{flex:1 1 220px;max-width:420px;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffe45c;width:0;transition:width .4s}
+.chip{white-space:nowrap}
+.wrap{max-width:1300px;margin:0 auto;padding:20px max(3vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;align-items:start}
+aside{position:sticky;top:12px;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--grid);border-radius:10px;padding:14px 16px}
+.treebox{overflow-x:auto}
+.fig{position:relative;height:360px;min-width:400px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Source Sans 3",system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--b,var(--c))}
+.step{margin:34px 0 10px;padding-top:14px;border-top:3px solid var(--green)}
+.step small{display:block;color:var(--green);font-weight:700;font-size:14px;margin-bottom:4px}
+.txt{max-width:780px}
+.txt p{margin:8px 0}
+.sheet{margin:14px 0 18px;border:1px solid var(--grid);border-radius:8px;overflow:hidden;background:var(--bg)}
+.sheet .ttl{padding:8px 12px;font-weight:700;background:var(--head);border-bottom:1px solid var(--grid)}
+.fx{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0;border-bottom:1px solid var(--grid);font-size:14px}
+.fx .ref{padding:7px 10px;border-right:1px solid var(--grid);font-family:"JetBrains Mono",monospace;font-weight:600;min-width:64px;text-align:center}
+.fx .ic{padding:7px 10px;border-right:1px solid var(--grid);font-style:italic;color:var(--muted);font-family:Georgia,serif}
+.fx .f{padding:7px 10px;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.why{padding:8px 12px 10px;font-size:15px;border-bottom:1px solid var(--grid);background:var(--panel)}
+.why ul{margin:4px 0 0;padding-left:20px}
+.why li{margin:2px 0}
+.why b{color:var(--green)}
+.scroll{overflow-x:auto}
+table.g{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
+table.g th,table.g td{border:1px solid var(--grid);padding:5px 9px;white-space:nowrap}
+table.g th{background:var(--head);color:var(--muted);font-weight:600;font-size:13px;text-align:center}
+table.g td.rn{background:var(--head);color:var(--muted);text-align:center;font-size:13px;width:38px}
+table.g td.h{font-weight:700;background:color-mix(in srgb,var(--green) 9%,var(--bg));white-space:normal;text-align:center}
+table.g td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.g td.fm{cursor:pointer}
+table.g td.fm:hover{background:color-mix(in srgb,var(--green) 12%,var(--bg))}
+table.g td.on{outline:2px solid var(--sel);outline-offset:-2px}
+table.g td.q{background:var(--yel);color:var(--yelink);font-weight:700;text-align:center}
+table.g td.sum{background:var(--head);font-weight:700}
+table.g td.ig{background:color-mix(in srgb,#ffe45c 30%,var(--bg));font-weight:700}
+table.g td.lab{font-weight:600}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--red);font-weight:700}
+.qbox{border:2px solid var(--green);border-radius:10px;padding:14px 16px;margin:18px 0;background:var(--bg)}
+.qbox.done{border-color:var(--grid)}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--green);font-size:14px}
+.tries{display:flex;gap:5px}
+.tries i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green);display:inline-block}
+.tries i.used{background:var(--red);border-color:var(--red)}
+.tries i.good{background:var(--ok);border-color:var(--ok)}
+.qtext{font-size:17px;margin:6px 0 10px;font-weight:600}
+.fields{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.fields label{display:grid;gap:3px;font-size:14px;color:var(--muted);font-weight:600}
+input[type=text]{font:16px "JetBrains Mono",monospace;padding:9px 10px;border:1.5px solid var(--grid);border-radius:7px;width:9.5em;background:var(--bg);color:var(--ink)}
+input[type=text]:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:1px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--grid);border-radius:8px;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--green)}
+.opt input{margin-top:4px;accent-color:var(--green);width:18px;height:18px;flex:none}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}
+button{font:700 16px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--green);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:15px}
+.fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--redbg);border-left:4px solid var(--red)}
+.fb.rev{background:var(--head);border-left:4px solid var(--muted)}
+.fb p{margin:4px 0}
+.lock{margin:24px 0;padding:14px 16px;border:2px dashed var(--grid);border-radius:10px;color:var(--muted);font-weight:600}
+.guide{margin-top:44px;padding-top:18px;border-top:3px solid var(--green)}
+.guide dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 18px;margin:14px 0}
+.guide dt{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:14px;color:var(--green)}
+.guide dd{margin:0}
+.side-now{font-size:15px}
+.side-now b{color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){.fig{height:300px}.guide dl{grid-template-columns:minmax(0,1fr)}.guide dd{margin-bottom:8px}table.g{font-size:13px}table.g th,table.g td{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+:root{--k1:light-dark(#c0392b,#ff8a7a);--k2:light-dark(#3f8a3a,#7fd27a);--k3:light-dark(#2f5597,#7aa2e8);--k1b:light-dark(#f8cbad,#4a221a);--k2b:light-dark(#c6e0b4,#1f3a1c);--k3b:light-dark(#bdd7ee,#1b2b45)}
+table.g td.k1{background:var(--k1b);font-weight:700}table.g td.k2{background:var(--k2b);font-weight:700}table.g td.k3{background:var(--k3b);font-weight:700}
+table.g td.mn{background:light-dark(#c6efce,#1e4a2c);font-weight:700}
+table.g td.chg{background:var(--redbg);color:var(--red);font-weight:700}
+table.g td.gap{text-align:left;color:var(--muted);font-style:italic;white-space:normal}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0}
+.ctl button{min-width:44px;padding:8px 12px}
+.ctl .it{font-weight:700;font-size:16px}
+.sfig{position:relative;height:330px;min-width:340px}.sfig svg{position:absolute;inset:0;width:100%;height:100%}
+.cfig{position:relative;height:240px}.cfig svg{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cluster 15 points with k-means, one idea at a time</h1>
+  <p>An interactive walk through the sheet <b>"k-Means"</b> of <i>kmeans_iterations.xlsx</i>: 15 points in 5 dimensions, k = 3 clusters. We work through iteration 1 and one centroid update by hand, then follow the remaining iterations to convergence. Each question allows <b>3 tries</b>. Click any formula cell to see its Excel formula explained.</p>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><span class="chip" id="pnum"></span><span class="chip" id="pscore"></span></div>
+</header>
+<div class="wrap">
+  <main id="flow"></main>
+  <aside>
+    <div class="card">
+      <h3>Clusters seen from above</h3>
+      <p class="note" style="margin:4px 0 0">x1 against x2 – two of the five features. Distances use all five, so a point may look closer to another centroid here.</p>
+      <div class="ctl"><button class="ghost" id="prev" aria-label="previous iteration">‹</button><span class="it" id="itl"></span><button class="ghost" id="next" aria-label="next iteration">›</button><span class="note" id="lockn"></span></div>
+      <div class="treebox"><div class="sfig"><svg id="sc" role="img" aria-label="Points and centroids in the x1–x2 plane"></svg></div></div>
+      <div class="legend"><span style="--c:var(--k1)">cluster 1</span><span style="--c:var(--k2)">cluster 2</span><span style="--c:var(--k3)">cluster 3</span><span style="--c:transparent;--b:var(--ink)">✕ centroid μ</span></div>
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><span id="score2" class="side-now"></span><button class="ghost" id="reset">Start over</button></div></div>
+  </aside>
+</div>
+<script>
+{
+const J={"data": [["P1", 1.7, 0.4, 7, 2.3, 4.6, "A"], ["P2", 5.5, 9.4, 4.8, 3.8, 7.1, "C"], ["P3", 2.5, 3.2, 8.1, 2, 3.8, "A"], ["P4", 4.4, 8.3, 3.7, 1.7, 7.8, "C"], ["P5", 2.7, 2.3, 8.5, 2.2, 4.8, "A"], ["P6", 3, 3.9, 6.4, 5, 6.7, "A"], ["P7", 9, 3.3, 1.6, 8.9, 6.5, "B"], ["P8", 10.3, 4.7, 2.5, 5.4, 4, "B"], ["P9", 5.9, 6.3, 5.5, 2.6, 8.9, "C"], ["P10", 3.5, 7.1, 4.4, 0.5, 10.3, "C"], ["P11", 7.4, 3.4, 1.7, 9.1, 5.7, "B"], ["P12", 8.8, 0.1, 2.1, 7.9, 5.3, "B"], ["P13", 4.2, 10.4, 3.3, 1.1, 9.2, "C"], ["P14", 8.1, 5.6, 2.2, 6.2, 3.5, "B"], ["P15", 0.6, 0.3, 8.8, 3.8, 6.7, "A"]], "its": [{"row": 37, "mu": [[5.5, 9.4, 4.8, 3.8, 7.1], [3, 3.9, 6.4, 5, 6.7], [5.9, 6.3, 5.5, 2.6, 8.9]], "cnt": [5, 8, 2], "d": [[10.4297650980259, 5.09901951359279, 8.56037382361308], [0, 6.37651942677194, 3.86522961801754], [8.51234397801217, 4.58693797647189, 7.36885337077622], [2.92061637330205, 6.38043885637971, 3.39263909073748], [8.93252483903627, 4.30232495285979, 7.22564875980005], [6.37651942677194, 0, 5.05766744656072], [9.27739187487518, 8.64002314811714, 8.90337014843256], [7.91138420252739, 8.75157128748889, 7.9227520471109], [3.86522961801754, 5.05766744656072, 0], [5.5299186250794, 6.9065186599328, 3.73898381916798], [8.90337014843256, 7.71427248676115, 8.80851860416949], [11.167810886651, 8.77154490383536, 9.97296345125159], [4.07921561087423, 8.64638652848691, 5.18459255872629], [6.83227634101549, 7.63020314277412, 7.63806258157132], [11.0896348001185, 5.09116882454314, 9.01443287178955]], "a": [2, 1, 2, 1, 2, 2, 2, 1, 3, 3, 2, 2, 1, 1, 2], "d2": [26, 0, 21.04, 8.53, 18.51, 0, 74.65, 62.59, 0, 13.98, 59.51, 76.94, 16.64, 46.68, 25.92], "prev": ["\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014"], "ch": ["\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014", "\u2014"], "sum": [["SSE = \u03a3 d\u00b2", "=SUM(F39:F53)", 450.99], ["# points that changed cluster", "\u2014", "\u2014"], ["centroid shift \u2016\u03bc(t) \u2212 \u03bc(t\u22121)\u2016", "\u2014", "\u2014"], ["converged? (no point changed)", "\u2014", "\u2014"]], "muf": ["=INDEX($B$17:$F$31,$C$11,1)", "=INDEX($B$17:$F$31,$C$11,2)", "=INDEX($B$17:$F$31,$C$11,3)", "=INDEX($B$17:$F$31,$C$11,4)", "=INDEX($B$17:$F$31,$C$11,5)", "=COUNTIF($E$39:$E$53,J39)"]}, {"row": 56, "mu": [[6.5, 7.68, 3.3, 3.64, 6.32], [4.4625, 2.1125, 5.525, 5.15, 5.5125], [4.7, 6.7, 4.95, 1.55, 9.6]], "cnt": [3, 8, 4], "d": [[9.72020575913905, 4.65777240212529, 8.85748271237376], [2.61579815735083, 7.68455228038693, 4.38919126947095], [8.25532555384704, 4.95175158403569, 7.80096147920242], [3.30278670216531, 7.66517082327589, 2.73404462289847], [8.64918493269741, 4.60460028124049, 7.70876124938372], [6.1759533676996, 2.74451156856735, 5.75716944339838], [7.48494488957668, 7.2417086208988, 10.2423141916268], [5.69564746100037, 7.22996153170956, 9.35654850893213], [3.85258354873713, 6.13024010541186, 1.86949190958399], [6.02049831824576, 8.46225996705372, 1.86949190958399], [7.20308267341143, 6.36826850486064, 10.0476365380123], [9.13095832867504, 6.49633310029589, 11.2829517414549], [5.23778579172535, 10.1834347717261, 4.12613620715555], [4.75419814479792, 6.44998788758553, 8.89747155095199], [10.9404935903276, 5.67118539196172, 9.27712239867514]], "a": [2, 1, 2, 3, 2, 2, 2, 1, 3, 3, 2, 2, 3, 1, 2], "d2": [21.69484375, 6.8424, 24.51984375, 7.47500000000001, 21.20234375, 7.53234375, 52.44234375, 32.4404, 3.495, 3.495, 40.55484375, 42.20234375, 17.025, 22.6024, 32.16234375], "prev": [2, 1, 2, 1, 2, 2, 2, 1, 3, 3, 2, 2, 1, 1, 2], "ch": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0], "sum": [["SSE = \u03a3 d\u00b2", "=SUM(F58:F72)", 335.68645], ["# points that changed cluster", "=SUM(H58:H72)", 2], ["centroid shift \u2016\u03bc(t) \u2212 \u03bc(t\u22121)\u2016", "=SQRT(SUMXMY2(K58:O60,K39:O41))", 4.22726196846138], ["converged? (no point changed)", "=N64=0", false]], "muf": ["=AVERAGEIFS(B$17:B$31,$E$39:$E$53,$J58)", "=AVERAGEIFS(C$17:C$31,$E$39:$E$53,$J58)", "=AVERAGEIFS(D$17:D$31,$E$39:$E$53,$J58)", "=AVERAGEIFS(E$17:E$31,$E$39:$E$53,$J58)", "=AVERAGEIFS(F$17:F$31,$E$39:$E$53,$J58)", "=COUNTIF($E$58:$E$72,J58)"]}, {"row": 75, "mu": [[7.96666666666667, 6.56666666666667, 3.16666666666667, 5.13333333333333, 4.86666666666667], [4.4625, 2.1125, 5.525, 5.15, 5.5125], [4.5, 8.025, 4.225, 1.475, 9.05]], "cnt": [4, 6, 5], "d": [[10.0046100484838, 4.65777240212529, 9.70383300557053], [4.85237627926314, 7.68455228038693, 3.52553187476727], [8.74712651230233, 4.95175158403569, 8.37462685735908], [6.03342541366198, 7.66517082327589, 1.40512454963964], [9.11018965530112, 4.60460028124049, 8.53694178262919], [6.75368212327336, 2.74451156856735, 6.47644771460405], [5.57215298505783, 7.2417086208988, 10.5403688265639], [3.19304800395415, 7.22996153170956, 9.41166164925195], [5.69844033242625, 6.13024010541186, 2.80167360697138], [8.52910051268922, 8.46225996705372, 2.09746871251993], [5.37855825374132, 6.36826850486064, 10.2732358582873], [7.17580812328634, 6.49633310029589, 11.8808406689089], [7.9965964982332, 10.1834347717261, 2.59795592726282], [2.21183684349055, 6.44998788758553, 8.72177590860944], [11.4198170835711, 5.67118539196172, 10.3317169434707]], "a": [2, 3, 2, 3, 2, 2, 1, 1, 3, 3, 1, 2, 3, 1, 2], "d2": [21.69484375, 12.429375, 24.51984375, 1.974375, 21.20234375, 7.53234375, 31.0488888888889, 10.1955555555556, 7.84937500000001, 4.399375, 28.9288888888889, 42.20234375, 6.749375, 4.89222222222222, 32.16234375], "prev": [2, 1, 2, 3, 2, 2, 2, 1, 3, 3, 2, 2, 3, 1, 2], "ch": [0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0], "sum": [["SSE = \u03a3 d\u00b2", "=SUM(F77:F91)", 257.781493055556], ["# points that changed cluster", "=SUM(H77:H91)", 3], ["centroid shift \u2016\u03bc(t) \u2212 \u03bc(t\u22121)\u2016", "=SQRT(SUMXMY2(K77:O79,K58:O60))", 3.2218003076265], ["converged? (no point changed)", "=N83=0", false]], "muf": ["=AVERAGEIFS(B$17:B$31,$E$58:$E$72,$J77)", "=AVERAGEIFS(C$17:C$31,$E$58:$E$72,$J77)", "=AVERAGEIFS(D$17:D$31,$E$58:$E$72,$J77)", "=AVERAGEIFS(E$17:E$31,$E$58:$E$72,$J77)", "=AVERAGEIFS(F$17:F$31,$E$58:$E$72,$J77)", "=COUNTIF($E$77:$E$91,J77)"]}, {"row": 94, "mu": [[8.7, 4.25, 2, 7.4, 4.925], [3.21666666666667, 1.7, 6.81666666666667, 3.86666666666667, 5.31666666666667], [4.7, 8.3, 4.34, 1.94, 8.66]], "cnt": [5, 5, 5], "d": [[10.7209199698533, 2.64422851592756, 9.75186136078646], [7.89259938169929, 8.47084870469174, 2.82042549981381], [10.352686849316, 3.19300450638232, 8.28316364681998], [8.86217383038722, 8.09538620312693, 1.13877126763894], [10.4454834737316, 2.55054460415374, 8.5013410706782], [7.80276393337643, 2.87377993435668, 6.30069837398998], [2.42551540914503, 9.48447561954681, 10.2031759761361], [2.80501782525531, 9.04941680134385, 9.02179583009946], [7.94563559446316, 6.67372542970649, 2.69792512868686], [10.8361951348248, 8.44088923698867, 2.76528479545959], [2.44808598705192, 8.60844223874319, 9.91447426745362], [4.19918146785776, 8.49991830026096, 11.6567062243157], [10.8502592134935, 10.5715945396667, 2.59591987549693], [2.38602703253756, 8.31355987395158, 8.25849865290296], [11.9817830476102, 3.82865656740209, 10.3924395596029]], "a": [2, 3, 2, 3, 2, 2, 1, 1, 3, 3, 1, 1, 3, 1, 2], "d2": [6.99194444444444, 7.9548, 10.1952777777778, 1.2968, 6.50527777777778, 8.25861111111111, 5.883125, 7.86812500000001, 7.27880000000001, 7.6468, 5.993125, 17.633125, 6.7388, 5.693125, 14.6586111111111], "prev": [2, 3, 2, 3, 2, 2, 1, 1, 3, 3, 1, 2, 3, 1, 2], "ch": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], "sum": [["SSE = \u03a3 d\u00b2", "=SUM(F96:F110)", 120.596347222222], ["# points that changed cluster", "=SUM(H96:H110)", 1], ["centroid shift \u2016\u03bc(t) \u2212 \u03bc(t\u22121)\u2016", "=SQRT(SUMXMY2(K96:O98,K77:O79))", 4.2402999599085], ["converged? (no point changed)", "=N102=0", false]], "muf": ["=AVERAGEIFS(B$17:B$31,$E$77:$E$91,$J96)", "=AVERAGEIFS(C$17:C$31,$E$77:$E$91,$J96)", "=AVERAGEIFS(D$17:D$31,$E$77:$E$91,$J96)", "=AVERAGEIFS(E$17:E$31,$E$77:$E$91,$J96)", "=AVERAGEIFS(F$17:F$31,$E$77:$E$91,$J96)", "=COUNTIF($E$96:$E$110,J96)"]}, {"row": 113, "mu": [[8.72, 3.42, 2.02, 7.5, 5], [2.1, 2.02, 7.76, 3.06, 5.32], [4.7, 8.3, 4.34, 1.94, 8.66]], "cnt": [5, 5, 5], "d": [[10.5071975331199, 2.11139764137407, 9.75186136078646], [8.48275898514157, 8.86013543914539, 2.82042549981381], [10.3630690434832, 2.25876072216603, 8.28316364681998], [9.31553541134378, 8.31937497652318, 1.13877126763894], [10.3737746264318, 1.41279864099595, 8.5013410706782], [7.82771997455198, 3.44412543325588, 6.30069837398998], [2.11641205817771, 11.0766420904532, 10.2031759761361], [3.12653162466014, 10.4550466283035, 9.02179583009946], [8.22053526237799, 7.13400308382327, 2.69792512868686], [11.1150888435496, 8.39106667831927, 2.76528479545959], [2.21250988698356, 10.165825101781, 9.91447426745362], [3.3593451742862, 10.1999019603131, 11.6567062243157], [11.3749373624649, 10.6499765257957, 2.59591987549693], [3.01814512573534, 9.63856835842336, 8.25849865290296], [11.7565811356874, 2.95668733551588, 10.3924395596029]], "a": [2, 3, 2, 3, 2, 2, 1, 1, 3, 3, 1, 1, 3, 1, 2], "d2": [4.458, 7.9548, 5.102, 1.2968, 1.996, 11.862, 4.4792, 9.7752, 7.27880000000001, 7.6468, 4.8952, 11.2852, 6.7388, 9.1092, 8.742], "prev": [2, 3, 2, 3, 2, 2, 1, 1, 3, 3, 1, 1, 3, 1, 2], "ch": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "sum": [["SSE = \u03a3 d\u00b2", "=SUM(F115:F129)", 102.62], ["# points that changed cluster", "=SUM(H115:H129)", 0], ["centroid shift \u2016\u03bc(t) \u2212 \u03bc(t\u22121)\u2016", "=SQRT(SUMXMY2(K115:O117,K96:O98))", 1.89611957546048], ["converged? (no point changed)", "=N121=0", true]], "muf": ["=AVERAGEIFS(B$17:B$31,$E$96:$E$110,$J115)", "=AVERAGEIFS(C$17:C$31,$E$96:$E$110,$J115)", "=AVERAGEIFS(D$17:D$31,$E$96:$E$110,$J115)", "=AVERAGEIFS(E$17:E$31,$E$96:$E$110,$J115)", "=AVERAGEIFS(F$17:F$31,$E$96:$E$110,$J115)", "=COUNTIF($E$115:$E$129,J115)"]}, {"row": 132, "mu": [[8.72, 3.42, 2.02, 7.5, 5], [2.1, 2.02, 7.76, 3.06, 5.32], [4.7, 8.3, 4.34, 1.94, 8.66]], "cnt": [5, 5, 5], "d": [[10.5071975331199, 2.11139764137407, 9.75186136078646], [8.48275898514157, 8.86013543914539, 2.82042549981381], [10.3630690434832, 2.25876072216603, 8.28316364681998], [9.31553541134378, 8.31937497652318, 1.13877126763894], [10.3737746264318, 1.41279864099595, 8.5013410706782], [7.82771997455198, 3.44412543325588, 6.30069837398998], [2.11641205817771, 11.0766420904532, 10.2031759761361], [3.12653162466014, 10.4550466283035, 9.02179583009946], [8.22053526237799, 7.13400308382327, 2.69792512868686], [11.1150888435496, 8.39106667831927, 2.76528479545959], [2.21250988698356, 10.165825101781, 9.91447426745362], [3.3593451742862, 10.1999019603131, 11.6567062243157], [11.3749373624649, 10.6499765257957, 2.59591987549693], [3.01814512573534, 9.63856835842336, 8.25849865290296], [11.7565811356874, 2.95668733551588, 10.3924395596029]], "a": [2, 3, 2, 3, 2, 2, 1, 1, 3, 3, 1, 1, 3, 1, 2], "d2": [4.458, 7.9548, 5.102, 1.2968, 1.996, 11.862, 4.4792, 9.7752, 7.27880000000001, 7.6468, 4.8952, 11.2852, 6.7388, 9.1092, 8.742], "prev": [2, 3, 2, 3, 2, 2, 1, 1, 3, 3, 1, 1, 3, 1, 2], "ch": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "sum": [["SSE = \u03a3 d\u00b2", "=SUM(F134:F148)", 102.62], ["# points that changed cluster", "=SUM(H134:H148)", 0], ["centroid shift \u2016\u03bc(t) \u2212 \u03bc(t\u22121)\u2016", "=SQRT(SUMXMY2(K134:O136,K115:O117))", 0], ["converged? (no point changed)", "=N140=0", true]], "muf": ["=AVERAGEIFS(B$17:B$31,$E$115:$E$129,$J134)", "=AVERAGEIFS(C$17:C$31,$E$115:$E$129,$J134)", "=AVERAGEIFS(D$17:D$31,$E$115:$E$129,$J134)", "=AVERAGEIFS(E$17:E$31,$E$115:$E$129,$J134)", "=AVERAGEIFS(F$17:F$31,$E$115:$E$129,$J134)", "=COUNTIF($E$134:$E$148,J134)"]}]};
+const D=J.data,IT=J.its,N=15,K=3;
+const L=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const r2=x=>typeof x==="number"?(Number.isInteger(x)?String(x):x.toFixed(2)):x,r3=x=>typeof x==="number"?(Number.isInteger(x)?String(x):x.toFixed(3)):x;
+const FC="BCDEF",INIT=[2,6,9];
+
+/* ---------------- sheet builders (same cells and formulas as the workbook) ---------------- */
+function setSheet(){return {cols:"ABC",title:"1. Settings (rows 9–13)",ans:{},sel:null,rows:[{r:9,cells:[{c:"A",v:"number of clusters k",cls:"lab"},{c:"B",v:3,n:1}]},{r:10,h:1,cells:[{c:"A",v:"initial centroids ="},{c:"B",v:"cluster"},{c:"C",v:"point #"}]}].concat(INIT.map((p,k)=>({r:11+k,cells:[{c:"B",v:k+1,cls:"k"+(k+1)},{c:"C",v:p,n:1}]})))}}
+function dataSheet(){const cols="ABCDEFG",rows=[{r:16,h:1,cells:["point","x1","x2","x3","x4","x5","generating group"].map((t,i)=>({c:cols[i],v:t}))}];
+ D.forEach((d,i)=>rows.push({r:17+i,cells:d.map((v,j)=>({c:cols[j],v,n:j>=1&&j<=5,cls:j===0?"lab":""}))}));return {cols,title:"2. Data – 15 points in 5-D (illustrative data)",ans:{},sel:null,rows}}
+function blockSheet(t,ans,opt={}){const b=IT[t-1],r=b.row,p0=r+2,c0=r+2,prev=t>1?IT[t-2]:null;const cols=[...Array(16)].map((_,i)=>L(i)),rows=[];
+ rows.push({r:r+1,h:1,cells:["point","d(x, μ₁)","d(x, μ₂)","d(x, μ₃)","assigned cluster = argmin d","d² to own centroid","cluster in previous iteration","changed?"].map((v,i)=>({c:cols[i],v})).concat(["cluster","μ x1","μ x2","μ x3","μ x4","μ x5","# points"].map((v,i)=>({c:cols[9+i],v})))});
+ const show=opt.rows||[...Array(N).keys()];let last=-1;
+ for(let i=0;i<N;i++){const rr=p0+i,cells=[];
+  if(show.includes(i)){if(i-last>1)rows.push({r:"…",cells:[{c:"A",span:8,v:`rows ${p0+last+1}–${rr-1}: the other points, same formulas`,cls:"gap"}].concat(i-last-1<=0?[]:[])});last=i;
+   cells.push({c:"A",v:D[i][0],f:`=A${17+i}`,cls:"lab",m:"Point name, copied from the data."});
+   const mn=Math.min(...b.d[i]);
+   for(let k=0;k<K;k++)cells.push({c:L(1+k),v:r3(b.d[i][k]),n:1,f:`=SQRT(SUMXMY2($B$${17+i}:$F$${17+i},$K$${c0+k}:$O$${c0+k}))`,m:`Euclidean distance from ${D[i][0]} (row ${17+i}) to centroid μ${k+1} (row ${c0+k}) over the 5 features.`,cls:b.d[i][k]===mn?"mn":""});
+   cells.push({c:"E",v:b.a[i],n:1,f:`=MATCH(MIN(B${rr}:D${rr}),B${rr}:D${rr},0)`,m:"The cluster of the nearest centroid: the position (1, 2 or 3) of the smallest distance.",cls:"k"+b.a[i]});
+   cells.push({c:"F",v:r2(b.d2[i]),n:1,f:`=MIN(B${rr}:D${rr})^2`,m:"Squared distance to the point's own (nearest) centroid – its share of the SSE."});
+   if(prev){cells.push({c:"G",v:b.prev[i],n:1,f:`=E${prev.row+2+i}`,m:`The cluster this point had in iteration ${t-1}.`,cls:"k"+b.prev[i]});cells.push({c:"H",v:b.ch[i],n:1,f:`=(E${rr}<>G${rr})*1`,m:"1 if the cluster changed since the previous iteration, else 0.",cls:b.ch[i]?"chg":""})}
+   else{cells.push({c:"G",v:"—"},{c:"H",v:"—"})}}
+  if(i<K){const k=i;cells.push({c:"J",v:k+1,cls:"k"+(k+1)});
+   for(let j=0;j<5;j++)cells.push({c:L(10+j),v:r3(b.mu[k][j]),n:1,f:t===1?`=INDEX($B$17:$F$31,$C$${11+k},${j+1})`:`=AVERAGEIFS(${FC[j]}$17:${FC[j]}$31,$E$${prev.row+2}:$E$${prev.row+16},$J${c0+k})`,m:t===1?`Centroid ${k+1}, feature x${j+1}: copied from data point P${INIT[k]} (the point number in C${11+k}).`:`Centroid ${k+1}, feature x${j+1}: the average x${j+1} of the points that were in cluster ${k+1} in iteration ${t-1}.`});
+   cells.push({c:"P",v:b.cnt[k],n:1,f:`=COUNTIF($E$${p0}:$E$${p0+14},J${c0+k})`,m:`How many points are assigned to cluster ${k+1} in this iteration.`})}
+  if(i>=K+2&&i<K+6){const s=i-K-2,sr=c0+K+2+s,lab=b.sum[s][0],f=b.sum[s][1],v=b.sum[s][2];cells.push({c:"J",span:4,v:lab,cls:"sum"},{c:"N",v:typeof v==="boolean"?(v?"TRUE":"FALSE"):r2(v),n:1,cls:"sum",f:typeof f==="string"&&f.startsWith("=")?f:undefined,m:["Within-cluster sum of squares: total of column F.","Number of points whose cluster changed (total of column H).","How far the centroids moved since the previous iteration.","TRUE when no point changed its cluster."][s]})}
+  if(cells.length)rows.push({r:rr,cells})}
+ if(last<N-1)rows.push({r:"…",cells:[{c:"A",span:8,v:`rows ${p0+last+1}–${p0+14}: the other points, same formulas`,cls:"gap"}]});
+ return {n:16,title:opt.title||`Iteration ${t} (rows ${r}–${r+17})`,ans,sel:Object.keys(ans)[0]||"B"+p0,rows}}
+function trackSheet(){const cols=[...Array(8)].map((_,i)=>L(i)),rows=[{r:"",h:1,cells:[{c:"A",v:"point"}].concat(IT.map((b,t)=>({c:L(1+t),v:"iteration "+(t+1)}))).concat([{c:"H",v:"generating group"}])}];
+ D.forEach((d,i)=>rows.push({r:"",cells:[{c:"A",v:d[0],cls:"lab"}].concat(IT.map((b,t)=>({c:L(1+t),v:b.a[i],n:1,f:`=E${b.row+2+i}`,m:`Column E of the iteration-${t+1} block: the cluster of ${d[0]}.`,cls:"k"+b.a[i]+(t&&b.ch[i]?" chg":"")}))).concat([{c:"H",v:d[6]}])}));
+ return {cols:"ABCDEFGH",title:"All iterations at a glance: column E (assigned cluster) of every block – red = changed",ans:{},sel:"C17x",rows,noRn:1}}
+function sumSheet(ans){const cols="ABCDE",rows=[{r:152,h:1,cells:["iteration","SSE","# changed","centroid shift","converged?"].map((t,i)=>({c:cols[i],v:t}))}];
+ IT.forEach((b,t)=>{const s0=b.row+7,v=b.sum.map(x=>x[2]);rows.push({r:153+t,cells:[{c:"A",v:t+1,n:1},{c:"B",v:r2(v[0]),n:1,f:`=N${s0}`,m:`SSE of iteration ${t+1} (from its block).`},{c:"C",v:v[1],n:1,f:`=N${s0+1}`,m:"Points that changed cluster."},{c:"D",v:r2(v[2]),n:1,f:`=N${s0+2}`,m:"Centroid shift."},{c:"E",v:typeof v[3]==="boolean"?(v[3]?"TRUE":"FALSE"):v[3],f:`=N${s0+3}`,m:"Converged flag."}]})});
+ return {cols,title:"4. Convergence summary (rows 152–158)",ans,sel:Object.keys(ans)[0]||"B157",rows}}
+function finalSheet(ans){const cols="ABCDEFGH",b=IT[5],rows=[{r:179,h:1,cells:["point","x1","x2","x3","x4","x5","final cluster","generating group"].map((t,i)=>({c:cols[i],v:t}))}];
+ D.forEach((d,i)=>rows.push({r:180+i,cells:[{c:"A",v:d[0],f:`=A${17+i}`,cls:"lab"}].concat([1,2,3,4,5].map(j=>({c:cols[j],v:d[j],n:1,f:`=${cols[j]}${17+i}`}))).concat([{c:"G",v:b.a[i],n:1,f:`=E${b.row+2+i}`,m:"Cluster in the last iteration block.",cls:"k"+b.a[i]},{c:"H",v:d[6],f:`=G${17+i}`,m:"The group used to generate the data – not used by k-means."}])}));
+ return {cols,title:"5. Final clustering (rows 179–194)",ans,sel:Object.keys(ans)[0]||"G180",rows}}
+
+/* ---------------- Excel function notes ---------------- */
+const FN=[[/SUMXMY2\(/,"<b>SUMXMY2</b>(range1, range2) = Σ (x − y)²: subtracts the ranges cell by cell, squares, and adds. With two 3×5 blocks it adds the squared moves of all centroid coordinates."],
+[/SQRT\(/,"<b>SQRT</b>(x): square root – turns the sum of squares into a distance."],
+[/MATCH\(MIN/,"<b>MATCH(MIN(B:D), B:D, 0)</b>: MIN finds the smallest distance, MATCH returns its position 1, 2 or 3 – which is exactly the cluster number."],
+[/\^2/,"<b>^2</b> squares the number."],
+[/INDEX\(/,"<b>INDEX</b>(table, row, column) returns one cell of a table: INDEX($B$17:$F$31, 2, 1) is row 2 (point P2), column 1 (x1) of the data."],
+[/AVERAGEIFS\(/,"<b>AVERAGEIFS</b>(average_range, criteria_range, criterion): the average of one feature column over only the points whose cluster (column E of the previous block) equals this cluster number."],
+[/COUNTIF\(/,"<b>COUNTIF</b>(range, value) counts the cells equal to the value: how many points have this cluster number."],
+[/<>/,"<b>&lt;&gt;</b> means 'not equal'; (test)*1 turns TRUE/FALSE into 1/0."],
+[/=SUM\(/,"<b>SUM</b>(range) adds the numbers in the range."],
+[/=N\d+=0$/,"<b>=N64=0</b> is a comparison: it shows TRUE when the cell equals 0, otherwise FALSE."],
+[/\$/,"<b>$</b> fixes what follows it when the formula is copied: $B$17:$F$31 never moves; B$17:B$31 keeps the rows but lets the column move to the next feature; $J58 keeps column J."]];
+function explain(cell,ref){let out=`<div><b>${ref}</b>: ${cell.m||""}</div>`;const f=cell.f;if(!f)return out;const items=[];
+ if(/^=[A-Z]+\d+$/.test(f))items.push(`<b>${f}</b> just shows the value of another cell.`);
+ for(const [re,t] of FN)if(re.test(f))items.push(t);
+ return out+(items.length?`<ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>`:"")}
+
+/* ---------------- exercise script ---------------- */
+const B=[];const add=(t,o)=>B.push(Object.assign({t},o));
+const num=(id,step,text,fields,hint,explain)=>add("q",{id,step,kind:"num",text,fields,hint,explain});
+const PAT=[2,1,3,0,1,3,2,0,3,1,0,2];let nch=0;
+const place=(opts,ok)=>{const p=PAT[nch++%PAT.length]%opts.length,others=opts.filter((_,i)=>i!==ok),out=others.slice(0,p).concat([opts[ok]],others.slice(p));return [out,p]};
+const ch=(id,step,text,opts,ok,hint,explain)=>{const [o,p]=place(opts,ok);add("q",{id,step,kind:"ch",text,opts:o,ok:p,hint,explain})};
+const T=(step,html)=>add("txt",{step,html});
+const S=(step,sheet)=>add("sheet",{step,sheet});
+const b1=IT[0],b2=IT[1],P1=D[0],M2=b1.mu[1];
+const inC=(b,k)=>D.filter((_,i)=>b.a[i]===k).map(d=>d[0]);
+
+add("step",{step:0,html:"<small>Step 0</small><h2>The data and the starting centroids</h2>"});
+T(0,`<p>Each of the 15 points has 5 features (x1 … x5). k-means looks for <b>k = 3</b> groups of points that are close to each other. Each group is represented by its <b>centroid</b> μ – its average point. The algorithm alternates two steps: <b>assign</b> every point to its nearest centroid, then <b>update</b> every centroid to the mean of its points.</p><p>To start, the sheet simply takes three data points as the first centroids: the point numbers in cells C11:C13.</p>`);
+S(0,setSheet());S(0,dataSheet());
+num("q1",0,"Centroid μ₁ starts at data point number C11 = 2. Cell K39 holds =INDEX($B$17:$F$31,$C$11,1). What value does it show?",[["K39",b1.mu[0][0],0]],"INDEX(table, 2, 1) = row 2, column 1 of the data table B17:F31.",`Row 2 of the data is P2 and column 1 is x1, so K39 = <b>${b1.mu[0][0]}</b>. The whole first centroid μ₁ = P2 = (${b1.mu[0].join(", ")}); μ₂ = P6, μ₃ = P9.`);
+ch("q2",0,"Which column(s) does k-means use to form the clusters?",["Only the features x1 … x5","The features and the generating group","Only the generating group","Only x1 and x2"],0,"Look at the ranges in the distance formulas: $B$17:$F$31.","Only x1 … x5 (columns B–F). The 'generating group' (G) is kept only to compare at the end – k-means is unsupervised, it never sees labels.");
+
+add("step",{step:1,html:"<small>Step 1</small><h2>Iteration 1, assignment step: distances and nearest centroid</h2>"});
+T(1,`<p>For every point, compute its Euclidean distance to each of the three centroids and give it the number of the nearest one. P1 = (${P1.slice(1,6).join(", ")}) and μ₂ = P6 = (${M2.join(", ")}).</p>`);
+S(1,blockSheet(1,{C39:"q3",E39:"q4",F39:"q5",B40:"q6",P41:"q7"}));
+num("q3",1,"Compute the distance from P1 to centroid μ₂ (cell C39).",[["d(P1, μ₂)",b1.d[0][1],0.01]],"Differences: 1.7−3, 0.4−3.9, 7−6.4, 2.3−5, 4.6−6.7. Square, add, take the square root.",`Squared differences 1.69 + 12.25 + 0.36 + 7.29 + 4.41 = 26, √26 = <b>${r3(b1.d[0][1])}</b>. Excel: <code>=SQRT(SUMXMY2($B$17:$F$17,$K$40:$O$40))</code>.`);
+ch("q4",1,`P1's three distances are ${r2(b1.d[0][0])}, ${r2(b1.d[0][1])} and ${r2(b1.d[0][2])}. Which cluster is P1 assigned to? (cell E39)`,["Cluster 2","Cluster 1","Cluster 3"],0,"The smallest distance wins.",`The smallest distance (${r2(b1.d[0][1])}) is to μ₂, so P1 goes to <b>cluster 2</b>. Excel: <code>=MATCH(MIN(B39:D39),B39:D39,0)</code> – the position of the minimum is the cluster number.`);
+num("q5",1,"What is P1's contribution to the SSE, d² to its own centroid (cell F39)?",[["d²",b1.d2[0],0.05]],"Square the smallest distance.",`${r3(b1.d[0][1])}² = <b>26</b>. The SSE (sum of these values over all 15 points) measures how tight the clusters are: ${r2(b1.sum[0][2])} in iteration 1.`);
+num("q6",1,"What is the distance from P2 to μ₁ (cell B40)?",[["d(P2, μ₁)",0,0]],"Where does μ₁ come from?","<b>0</b>: μ₁ is a copy of P2 itself. With this start every seed point is its own cluster's first member.");
+num("q7",1,`How many points end up in cluster 3 in iteration 1? (cell P41)`,[["# points",b1.cnt[2],0]],"Count the 3s in column E of iteration 1 (the shown rows include them).",`Only <b>${b1.cnt[2]}</b> (${inC(b1,3).join(" and ")}); cluster 2 grabs ${b1.cnt[1]} points and cluster 1 ${b1.cnt[0]}. Excel: <code>=COUNTIF($E$39:$E$53,J41)</code>.`);
+ch("x1",1,"Excel check: why does E39 use MATCH(MIN(B39:D39),B39:D39,0) rather than just MIN(B39:D39)?",["MIN gives the smallest distance; MATCH turns it into its position = the cluster number","MATCH makes the distance smaller","MIN does not work on three cells","MATCH sorts the distances"],0,"What do we need in column E – a distance or a cluster number?","MIN(B39:D39) returns the smallest distance (5.10), but column E needs the cluster number. MATCH(5.10, B39:D39, 0) finds where that value sits: position <b>2</b> → cluster 2.");
+
+add("step",{step:2,html:"<small>Step 2</small><h2>Update step: move every centroid to the mean of its points</h2>"});
+T(2,`<p>Iteration 2 starts with new centroids: each coordinate is the average of that coordinate over the points that were in the cluster in iteration 1. Cluster 3 had only ${inC(b1,3).join(" and ")} (x1 = ${D[8][1]} and ${D[9][1]}).</p>`);
+S(2,blockSheet(2,{K60:"q8",N64:"q9"},{title:"Iteration 2 (rows 56–74): new centroids, new assignment"}));
+num("q8",2,"What is x1 of the new centroid μ₃ (cell K60)?",[["μ₃ x1",b2.mu[2][0],0.01]],"Average of the x1 values of the points in cluster 3 in iteration 1.",`(${D[8][1]} + ${D[9][1]}) / 2 = <b>${b2.mu[2][0]}</b>. Excel: <code>=AVERAGEIFS(B$17:B$31,$E$39:$E$53,$J60)</code> – the average of column B over the rows whose iteration-1 cluster (E39:E53) equals 3.`);
+ch("x2",2,"Excel check: in AVERAGEIFS(B$17:B$31,$E$39:$E$53,$J60), which cells are averaged?",["x1 of the points whose iteration-1 cluster equals J60 (= 3)","All values of x1","The distances in column B of iteration 1","The cluster numbers in E39:E53"],0,"The first argument is what is averaged; the other two choose the rows.","B$17:B$31 (x1 of all points) is averaged, but only in rows where E39:E53 (the iteration-1 clusters) equals J60 = 3. Copied one column right, B$17:B$31 becomes C$17:C$31 – the $ before 17 and 31 keeps the rows fixed.");
+num("q9",2,"With the new centroids, how many points change cluster in iteration 2? (cell N64)",[["changed",b2.sum[1][2],0]],"Compare column E with column G (the previous cluster) – P4 and P13 are shown.",`<b>${b2.sum[1][2]}</b> points – P4 and P13 move from cluster 1 to cluster 3. H = (E&lt;&gt;G)*1 marks them with 1, and N64 = SUM(H58:H72) counts them.`);
+ch("q10",2,`The SSE drops from ${r2(b1.sum[0][2])} to ${r2(b2.sum[0][2])}. Can the SSE ever increase from one iteration to the next?`,["No – both the assignment and the update step can only lower it (or keep it)","Yes, often","Only when a point changes cluster","Only in the last iteration"],0,"What does each step choose?","No. The assignment step gives each point its nearest centroid (the smallest possible d²); the update step puts each centroid at the mean of its points, which is the position with the smallest sum of squared distances. Neither step can raise the SSE.");
+
+add("step",{step:3,html:"<small>Step 3</small><h2>Repeat until nothing changes (iterations 3–6 at a glance)</h2>"});
+T(3,"<p>The sheet repeats the same block four more times. Instead of reading every block, here is column E of each one: the cluster of every point in every iteration. Red marks a change.</p>");
+S(3,trackSheet());
+num("q11",3,"In which iteration does no point change its cluster for the first time?",[["iteration",5,0]],"Find the first column with no red cell.",`Iteration <b>5</b>: the clusters are the same as in iteration 4, so the centroids computed from them will not move any more – the algorithm has <b>converged</b>. Iteration 6 confirms it (centroid shift 0).`);
+S(3,sumSheet({E157:"x3"}));
+ch("x3",3,"Excel check: cell N123 (shown in E157) contains =N121=0. What does it show in iteration 5?",["TRUE","0","FALSE","An error"],0,"N121 is the number of changed points in iteration 5.","N121 = 0 (no point changed), and the comparison =N121=0 is therefore <b>TRUE</b>. Excel shows the result of a comparison as TRUE or FALSE.");
+ch("q12",3,`Iteration 6 has a centroid shift of exactly 0. Why?`,["No point changed in iteration 5, so the means – the centroids – stay the same","The learning rate became 0","The SSE reached 0","k-means always stops after 6 iterations"],0,"The centroids of iteration 6 are the means of the iteration-5 clusters.","The centroids of iteration 6 are the means of the clusters of iteration 5, which are identical to those of iteration 4 – so they are exactly the centroids of iteration 5: shift 0.");
+
+add("step",{step:4,html:"<small>Step 4</small><h2>The result</h2>"});
+S(4,finalSheet({}));
+num("q13",4,"How many points are in each final cluster? (cells P134:P136 of the last block)",[["cluster 1",IT[5].cnt[0],0],["cluster 2",IT[5].cnt[1],0],["cluster 3",IT[5].cnt[2],0]],"Count the 1s, 2s and 3s in the final-cluster column.","5, 5 and 5 – three equal groups.");
+ch("q14",4,"Compare with the generating group: which group ended up as cluster 2?",["A","B","C","A mix of A and C"],0,"Look at column H for the rows where column G is 2.","Cluster 2 = all five A points (P1, P3, P5, P6, P15); cluster 1 = B, cluster 3 = C. k-means found the three groups without ever seeing the labels – and the numbering 1/2/3 is arbitrary.");
+ch("q15",4,"What could happen with different initial centroids (other numbers in C11:C13)?",["The clusters may be numbered differently, or k-means may end in a worse local minimum","Exactly the same result, always","k-means would fail with an error","The number of clusters would change"],0,"k-means only ever improves the SSE from where it starts.","k-means finds a local minimum of the SSE, which depends on the start. Another start can give the same groups with different numbers, or get stuck in a worse grouping. In practice one runs it several times and keeps the lowest SSE.");
+add("end",{step:4});
+const QS=B.filter(b=>b.t==="q");
+
+/* ---------------- state ---------------- */
+const KEY="km-ex-v1";
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({st}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const S_=id=>st[id]||(st[id]={tries:0,done:0,ok:0,pick:null,vals:[]});
+const isDone=id=>!!(st[id]&&st[id].done);
+const maxIt=()=>isDone("q11")?6:isDone("q7")?(isDone("q9")?2:1):0;
+
+/* ---------------- rendering ---------------- */
+const flow=document.getElementById("flow");
+function sheetHTML(sh,bi){const ans=sh.ans||{};const cells={};for(const row of sh.rows)for(const c of row.cells)cells[c.c+row.r]=c;
+ const cur=(st._sel&&st._sel[bi])||sh.sel,cc=cur&&cells[cur];
+ const bar=cc&&cc.f?`<div class="fx"><div class="ref">${sh.noRn?"view":esc(cur)}</div><div class="ic">fx</div><div class="f">${esc(cc.f)}</div></div><div class="why">${explain(cc,sh.noRn?"This cell":cur)}</div>`:"";
+ const letters=sh.n?[...Array(sh.n)].map((_,i)=>L(i)):sh.cols.split("");
+ let h=`<div class="sheet" data-b="${bi}"><div class="ttl">${esc(sh.title)}</div>${bar}<div class="scroll"><table class="g"><thead><tr>${sh.noRn?"":"<th></th>"}${letters.map(l=>`<th>${l}</th>`).join("")}</tr></thead><tbody>`;
+ sh.rows.forEach((row,ri)=>{h+=sh.noRn?"<tr>":`<tr><td class="rn">${row.r}</td>`;let skip=0;
+  for(const Lt of letters){if(skip){skip--;continue}const c=row.cells.find(x=>x.c===Lt);if(!c){h+="<td></td>";continue}
+   const ref=sh.noRn?Lt+(ri+16)+"x":Lt+row.r,q=ans[ref],hidden=q&&!isDone(q);
+   const cls=[row.h?"h":"",hidden?"q":(c.cls||""),c.n?"n":"",c.f?"fm":"",ref===cur?"on":""];
+   const span=c.span?` colspan="${c.span}"`:"";if(c.span)skip=c.span-1;
+   h+=`<td class="${cls.join(" ").trim()}"${span}${c.f?` data-ref="${ref}"`:""}>${esc(hidden?"?":c.v)}</td>`}
+  h+="</tr>"});
+ return h+"</tbody></table></div></div>"}
+function qHTML(q){const s=S_(q.id),locked=s.done,dots=[0,1,2].map(i=>`<i class="${i<s.tries?(s.ok&&i===s.tries-1?"good":"used"):""}"></i>`).join("");
+ let body="";
+ if(q.kind==="num")body=`<div class="fields">${q.fields.map((f,i)=>`<label for="${q.id}-${i}">${f[0]}<input type="text" inputmode="decimal" id="${q.id}-${i}" value="${esc(s.vals[i]??"")}" ${locked?"disabled":""} autocomplete="off"></label>`).join("")}${locked?"":`<button data-q="${q.id}">Check</button>`}</div>`;
+ else body=`<div class="opts">${q.opts.map((o,i)=>{let c="opt";if(locked&&i===q.ok)c+=" right";else if(locked&&s.pick===i&&!s.ok)c+=" wrong";else if(!locked&&s.wrongs&&s.wrongs.includes(i))c+=" wrong";return `<label class="${c}"><input type="radio" name="${q.id}" value="${i}" ${s.pick===i?"checked":""} ${locked?"disabled":""}><span>${esc(o)}</span></label>`}).join("")}</div>${locked?"":`<div style="margin-top:10px"><button data-q="${q.id}">Check</button></div>`}`;
+ const fmt=f=>f[2]?r3(f[1]):f[1];
+ let fb="";
+ if(s.done&&s.ok)fb=`<div class="fb ok"><p><b>Correct${s.tries>1?" (try "+s.tries+" of 3)":" on the first try"}!</b></p><p>${q.explain}</p></div>`;
+ else if(s.done)fb=`<div class="fb rev"><p><b>That was the last try – here is the answer.</b> ${q.kind==="num"?"Answer: "+q.fields.map(f=>f[0]+" = "+fmt(f)).join(", "):"Answer: "+esc(q.opts[q.ok])}</p><p>${q.explain}</p></div>`;
+ else if(s.tries)fb=`<div class="fb bad"><p><b>Not quite.</b> ${3-s.tries} ${3-s.tries===1?"try":"tries"} left.</p><p>Hint: ${q.hint}</p></div>`;
+ return `<div class="qbox${s.done?" done":""}" id="box-${q.id}"><div class="qhead"><span>Question ${QS.indexOf(q)+1} of ${QS.length}</span><span class="tries" title="tries used">${dots}</span></div><div class="qtext">${q.text}</div>${body}${fb}</div>`}
+function render(){let h="",stop=false;
+ B.forEach((b,i)=>{if(stop)return;
+  if(b.t==="step")h+=`<div class="step">${b.html}</div>`;
+  else if(b.t==="txt")h+=`<div class="txt">${b.html}</div>`;
+  else if(b.t==="sheet")h+=sheetHTML(b.sheet,i);
+  else if(b.t==="q"){h+=qHTML(b);if(!isDone(b.id)){stop=true;h+=`<div class="lock">Answer the question above to continue – the next part of the sheet opens after it.</div>`}}
+  else if(b.t==="end"){const ok=QS.filter(q=>st[q.id]&&st[q.id].ok).length,first=QS.filter(q=>st[q.id]&&st[q.id].ok&&st[q.id].tries===1).length;
+   h+=`<div class="qbox done"><h3>Well done – you have rebuilt the k-Means sheet.</h3><p>You solved <b>${ok}</b> of ${QS.length} questions (${first} on the first try). The loop is always the same: distances → nearest centroid → new centroids = means → repeat until no point changes.</p><button class="ghost" id="reset2">Start over</button></div>`}});
+ h+=guide();flow.innerHTML=h;progress();syncIt();drawSc()}
+function progress(){const n=QS.filter(q=>isDone(q.id)).length,ok=QS.filter(q=>st[q.id]&&st[q.id].ok).length;
+ document.getElementById("pbar").style.width=(100*n/QS.length)+"%";
+ document.getElementById("pnum").textContent=`${n} of ${QS.length} questions done`;
+ document.getElementById("pscore").textContent=`${ok} correct · ${n-ok} revealed`;
+ document.getElementById("score2").innerHTML=`<b>${ok}</b> correct, <b>${n-ok}</b> revealed, ${QS.length-n} to go`}
+
+/* ---------------- answers ---------------- */
+function check(id){const q=QS.find(x=>x.id===id),s=S_(id);if(s.done)return;let right;
+ if(q.kind==="num"){s.vals=q.fields.map((f,i)=>document.getElementById(`${id}-${i}`).value.trim());
+  if(s.vals.some(v=>v===""))return flash(id,"Please fill in every box.");
+  right=q.fields.every((f,i)=>{const x=Number(s.vals[i].replace(",","."));return isFinite(x)&&Math.abs(x-f[1])<=(f[2]||0)+1e-9})}
+ else{const sel=document.querySelector(`input[name="${id}"]:checked`);if(!sel)return flash(id,"Please choose an answer.");
+  s.pick=Number(sel.value);right=s.pick===q.ok;if(!right){s.wrongs=s.wrongs||[];if(!s.wrongs.includes(s.pick))s.wrongs.push(s.pick)}}
+ s.tries++;if(right){s.done=1;s.ok=1}else if(s.tries>=3){s.done=1;s.ok=0}
+ const before=st._it;save();render();if(maxIt()>(before||0)){st._it=maxIt();save();syncIt();drawSc()}
+ const box=document.getElementById("box-"+id);if(box)box.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+function flash(id,msg){const box=document.getElementById("box-"+id);let f=box.querySelector(".fb.tmp");if(!f){f=document.createElement("div");f.className="fb bad tmp";box.appendChild(f)}f.textContent=msg}
+flow.addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b)return check(b.dataset.q);
+ const td=e.target.closest("td[data-ref]");if(td){const bi=td.closest(".sheet").dataset.b;st._sel=st._sel||{};st._sel[bi]=td.dataset.ref;save();render()}
+ if(e.target.id==="reset2")reset()});
+flow.addEventListener("input",e=>{const t=e.target;if(t.matches("input[type=text]")){const [id,i]=t.id.split("-");S_(id).vals[Number(i)]=t.value;save()}});
+flow.addEventListener("change",e=>{const t=e.target;if(t.matches("input[type=radio]")){S_(t.name).pick=Number(t.value);save()}});
+flow.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[type=text]"))check(e.target.id.split("-")[0])});
+let armed=0;
+function reset(){st={};save();render();window.scrollTo({top:0})}
+document.getElementById("reset").addEventListener("click",e=>{if(!armed){armed=1;e.target.textContent="Click again to confirm";setTimeout(()=>{armed=0;e.target.textContent="Start over"},3000);return}armed=0;e.target.textContent="Start over";reset()});
+
+/* ---------------- cluster view ---------------- */
+const svg=document.getElementById("sc"),itl=document.getElementById("itl");
+function syncIt(){const m=maxIt();let t=st._it??m;if(t>m)t=m;st._it=t;
+ itl.textContent=t===0?"start: seeds only":`iteration ${t}`;document.getElementById("prev").disabled=t<=0;document.getElementById("next").disabled=t>=m;
+ document.getElementById("lockn").textContent=m<6?"more iterations unlock as you answer":""}
+document.getElementById("prev").addEventListener("click",()=>{st._it=Math.max(0,(st._it||0)-1);save();syncIt();drawSc()});
+document.getElementById("next").addEventListener("click",()=>{st._it=Math.min(maxIt(),(st._it||0)+1);save();syncIt();drawSc()});
+function drawSc(){const W=svg.clientWidth||380,H=svg.clientHeight||330;if(!W)return;const t=st._it||0,pad=34;
+ const x=v=>pad+v/11*(W-pad-12),y=v=>H-pad-v/11*(H-pad-12),col=k=>`var(--k${k})`;let s="";
+ for(let v=0;v<=10;v+=2)s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${y(0)}" y2="${y(11)}" stroke="var(--grid)"/><line x1="${x(0)}" x2="${x(11)}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${x(v)}" y="${H-pad+16}" text-anchor="middle" font-size="13" fill="var(--muted)">${v}</text><text x="${pad-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--muted)">${v}</text>`;
+ s+=`<text x="${W-12}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--muted)">x1 →</text><text x="4" y="14" font-size="13" fill="var(--muted)">x2</text>`;
+ const b=t?IT[t-1]:null,mu=t?b.mu:INIT.map(p=>D[p-1].slice(1,6));
+ if(b)D.forEach((d,i)=>{const k=b.a[i]-1;s+=`<line x1="${x(d[1])}" y1="${y(d[2])}" x2="${x(mu[k][0])}" y2="${y(mu[k][1])}" stroke="${col(k+1)}" stroke-opacity=".35" stroke-width="1.5"/>`});
+ D.forEach((d,i)=>{const c=b?col(b.a[i]):"var(--muted)";s+=`<circle cx="${x(d[1])}" cy="${y(d[2])}" r="7" fill="${c}" stroke="var(--panel)" stroke-width="1.5"/><text x="${x(d[1])+9}" y="${y(d[2])-6}" font-size="13" fill="var(--ink)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${d[0].slice(1)}</text>`});
+ mu.forEach((m,k)=>{const cx=x(m[0]),cy=y(m[1]);s+=`<path d="M${cx-9},${cy-9}L${cx+9},${cy+9}M${cx+9},${cy-9}L${cx-9},${cy+9}" stroke="var(--panel)" stroke-width="7" stroke-linecap="round"/><path d="M${cx-9},${cy-9}L${cx+9},${cy+9}M${cx+9},${cy-9}L${cx-9},${cy+9}" stroke="${col(k+1)}" stroke-width="3.5" stroke-linecap="round"/><text x="${cx+12}" y="${cy+16}" font-size="13" font-weight="700" fill="${col(k+1)}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">μ${k+1}</text>`});
+ svg.innerHTML=s}
+const ro=new ResizeObserver(drawSc);ro.observe(svg);
+
+/* ---------------- guide ---------------- */
+function guide(){return `<section class="guide"><h2>The computations and the Excel functions in this sheet</h2>
+<div class="txt"><p><b>Assignment step</b> (columns B–F of each block): the distance of each point to each centroid, the number of the nearest centroid, and the squared distance to it. <b>Update step</b> (columns K–O of the next block): each centroid coordinate is the average of that feature over the points of its cluster. <b>Bookkeeping</b>: cluster sizes, SSE (sum of the squared distances), how many points changed and how far the centroids moved. The block is copied until nothing changes.</p></div>
+<dl>
+<dt>=A17 · =E58</dt><dd>Show the value of another cell (the data, or the cluster of the previous iteration).</dd>
+<dt>INDEX($B$17:$F$31, $C$11, 1)</dt><dd>One cell of the data table: row = the point number in C11, column = the feature. Used for the starting centroids.</dd>
+<dt>SQRT(SUMXMY2(a, b))</dt><dd>Euclidean distance: SUMXMY2 adds the squared differences of the 5 features, SQRT takes the root.</dd>
+<dt>MIN(B39:D39)</dt><dd>The smallest of the three distances.</dd>
+<dt>MATCH(MIN(…), B39:D39, 0)</dt><dd>The position of the smallest distance = the cluster number (1, 2 or 3).</dd>
+<dt>MIN(…)^2</dt><dd>The squared distance to the own centroid; ^ means "to the power of".</dd>
+<dt>COUNTIF(range, k)</dt><dd>Counts the points with cluster number k.</dd>
+<dt>AVERAGEIFS(B$17:B$31, $E$39:$E$53, $J58)</dt><dd>The average of one feature over only the points whose previous cluster equals the number in J58: the new centroid coordinate.</dd>
+<dt>(E58&lt;&gt;G58)*1</dt><dd>&lt;&gt; is "not equal"; ×1 turns TRUE/FALSE into 1/0: did the point change cluster?</dd>
+<dt>SUM</dt><dd>SSE = SUM of column F; number of changes = SUM of column H.</dd>
+<dt>SQRT(SUMXMY2(K58:O60, K39:O41))</dt><dd>How far all centroid coordinates moved since the previous iteration.</dd>
+<dt>=N64=0</dt><dd>A comparison: TRUE when no point changed – the convergence test.</dd>
+<dt>$ signs</dt><dd>$B$17:$F$31 never moves when copied; B$17:B$31 keeps its rows but its column shifts to the next feature; $J58 keeps column J.</dd>
+</dl></section>`}
+
+const start=d=>{if(d&&d.st)st=d.st;render()};
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>

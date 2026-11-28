@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID3 Decision Tree Exercise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a patient tutor beside a spreadsheet
+   IDEA the workbook itself: real cell addresses, a formula bar, yellow "?" cells to fill in
+   PICTURE the decision tree, growing in a side panel as each question is answered
+   COLOUR white sheet, spreadsheet green band, yellow answer cells, red/green feedback
+   TYPE Archivo for headings, Source Sans 3 for text, JetBrains Mono for formulas
+   LAYOUT laptop: exercise left, sticky tree right; phone: tree first, then the exercise */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101412);--ink:light-dark(#14201a,#e6eee8);--muted:light-dark(#56645b,#9fb0a5);--green:light-dark(#1d6b3c,#4cbf7a);--band:light-dark(#1d6b3c,#14361f);--bandink:#ffffff;--grid:light-dark(#d6ddd8,#2c3631);--head:light-dark(#edf1ee,#1a221e);--panel:light-dark(#f5f8f6,#151b18);--yel:light-dark(#ffe45c,#5a4b00);--yelink:light-dark(#3a3000,#ffe99a);--red:light-dark(#b42318,#ff8a7a);--redbg:light-dark(#fdecea,#3a1512);--ok:light-dark(#1d6b3c,#6fdc98);--okbg:light-dark(#e6f4ea,#11301d);--sel:light-dark(#1d6b3c,#4cbf7a);--decf:light-dark(#d6eadc,#1c3a27);--leafy:light-dark(#c9ebd4,#1e4a2c);--leafn:light-dark(#f8d3cf,#4a1d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;margin-top:8px}
+h3{font-size:18px;font-weight:700}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--head);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--green)}
+header{background:var(--band);color:var(--bandink);padding:28px max(4vw,16px) 22px}
+header p{max-width:880px;margin:10px 0 0;font-size:17px;opacity:.95}
+.prog{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px;font-weight:600}
+.bar{flex:1 1 220px;max-width:420px;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffe45c;width:0;transition:width .4s}
+.chip{white-space:nowrap}
+.wrap{max-width:1300px;margin:0 auto;padding:20px max(3vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:28px;align-items:start}
+aside{position:sticky;top:12px;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--grid);border-radius:10px;padding:14px 16px}
+.treebox{overflow-x:auto}
+.fig{position:relative;height:360px;min-width:400px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Source Sans 3",system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--b,var(--c))}
+.step{margin:34px 0 10px;padding-top:14px;border-top:3px solid var(--green)}
+.step small{display:block;color:var(--green);font-weight:700;font-size:14px;margin-bottom:4px}
+.txt{max-width:780px}
+.txt p{margin:8px 0}
+.sheet{margin:14px 0 18px;border:1px solid var(--grid);border-radius:8px;overflow:hidden;background:var(--bg)}
+.sheet .ttl{padding:8px 12px;font-weight:700;background:var(--head);border-bottom:1px solid var(--grid)}
+.fx{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0;border-bottom:1px solid var(--grid);font-size:14px}
+.fx .ref{padding:7px 10px;border-right:1px solid var(--grid);font-family:"JetBrains Mono",monospace;font-weight:600;min-width:64px;text-align:center}
+.fx .ic{padding:7px 10px;border-right:1px solid var(--grid);font-style:italic;color:var(--muted);font-family:Georgia,serif}
+.fx .f{padding:7px 10px;font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.why{padding:8px 12px 10px;font-size:15px;border-bottom:1px solid var(--grid);background:var(--panel)}
+.why ul{margin:4px 0 0;padding-left:20px}
+.why li{margin:2px 0}
+.why b{color:var(--green)}
+.scroll{overflow-x:auto}
+table.g{border-collapse:collapse;font-size:14px;width:max-content;min-width:100%}
+table.g th,table.g td{border:1px solid var(--grid);padding:5px 9px;white-space:nowrap}
+table.g th{background:var(--head);color:var(--muted);font-weight:600;font-size:13px;text-align:center}
+table.g td.rn{background:var(--head);color:var(--muted);text-align:center;font-size:13px;width:38px}
+table.g td.h{font-weight:700;background:color-mix(in srgb,var(--green) 9%,var(--bg));white-space:normal;text-align:center}
+table.g td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.g td.fm{cursor:pointer}
+table.g td.fm:hover{background:color-mix(in srgb,var(--green) 12%,var(--bg))}
+table.g td.on{outline:2px solid var(--sel);outline-offset:-2px}
+table.g td.q{background:var(--yel);color:var(--yelink);font-weight:700;text-align:center}
+table.g td.sum{background:var(--head);font-weight:700}
+table.g td.ig{background:color-mix(in srgb,#ffe45c 30%,var(--bg));font-weight:700}
+table.g td.lab{font-weight:600}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--red);font-weight:700}
+.qbox{border:2px solid var(--green);border-radius:10px;padding:14px 16px;margin:18px 0;background:var(--bg)}
+.qbox.done{border-color:var(--grid)}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--green);font-size:14px}
+.tries{display:flex;gap:5px}
+.tries i{width:12px;height:12px;border-radius:50%;border:2px solid var(--green);display:inline-block}
+.tries i.used{background:var(--red);border-color:var(--red)}
+.tries i.good{background:var(--ok);border-color:var(--ok)}
+.qtext{font-size:17px;margin:6px 0 10px;font-weight:600}
+.fields{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.fields label{display:grid;gap:3px;font-size:14px;color:var(--muted);font-weight:600}
+input[type=text]{font:16px "JetBrains Mono",monospace;padding:9px 10px;border:1.5px solid var(--grid);border-radius:7px;width:9.5em;background:var(--bg);color:var(--ink)}
+input[type=text]:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 55%,transparent);outline-offset:1px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--grid);border-radius:8px;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--green)}
+.opt input{margin-top:4px;accent-color:var(--green);width:18px;height:18px;flex:none}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--red);background:var(--redbg)}
+button{font:700 16px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--green);color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:15px}
+.fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}
+.fb.bad{background:var(--redbg);border-left:4px solid var(--red)}
+.fb.rev{background:var(--head);border-left:4px solid var(--muted)}
+.fb p{margin:4px 0}
+.lock{margin:24px 0;padding:14px 16px;border:2px dashed var(--grid);border-radius:10px;color:var(--muted);font-weight:600}
+.guide{margin-top:44px;padding-top:18px;border-top:3px solid var(--green)}
+.guide dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 18px;margin:14px 0}
+.guide dt{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:14px;color:var(--green)}
+.guide dd{margin:0}
+.side-now{font-size:15px}
+.side-now b{color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){.fig{height:300px}.guide dl{grid-template-columns:minmax(0,1fr)}.guide dd{margin-bottom:8px}table.g{font-size:13px}table.g th,table.g td{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grow the loan-approval decision tree, one question at a time</h1>
+  <p>An interactive walk through the sheet <b>"Decision Tree - Classification"</b> of <i>methods.xlsx</i>: the ID3 algorithm with entropy and information gain. Each question allows <b>3 tries</b>; after the third, the answer and its explanation appear. Click any formula cell to see its Excel formula explained.</p>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><span class="chip" id="pnum"></span><span class="chip" id="pscore"></span></div>
+</header>
+<div class="wrap">
+  <main id="flow"></main>
+  <aside>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>The tree so far</h3><span class="side-now" id="now"></span></div>
+      <div class="treebox"><div class="fig"><svg id="tree" role="img" aria-label="Decision tree built so far"></svg></div></div>
+      <div class="legend"><span style="--c:var(--decf);--b:var(--green)">split (decision node)</span><span style="--c:var(--leafy);--b:var(--green)">leaf Yes</span><span style="--c:var(--leafn);--b:var(--red)">leaf No</span><span style="--c:transparent;--b:var(--muted)">not decided yet</span><span style="--c:transparent;--b:transparent">numbers in a box = # Yes : # No</span></div>
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><span id="score2" class="side-now"></span><button class="ghost" id="reset">Start over</button></div></div>
+  </aside>
+</div>
+<script>
+{
+/* ---------------- data (sheet rows 9–22) ---------------- */
+const DATA=[["High","Good","Yes","Low","Yes"],["High","Bad","Yes","High","Yes"],["High","Good","No","High","Yes"],["High","Bad","No","Low","Yes"],["Low","Bad","Yes","Low","No"],["Low","Bad","Yes","High","No"],["Low","Good","Yes","High","Yes"],["Low","Good","No","Low","No"],["Low","Good","Yes","Low","Yes"],["Medium","Good","Yes","Low","Yes"],["Medium","Bad","No","Low","Yes"],["Medium","Good","Yes","High","No"],["Medium","Bad","Yes","High","No"],["Medium","Good","No","Low","Yes"]];
+const FEAT=["Income","Credit","Employed","Debt"],COL={Income:"B",Credit:"C",Employed:"D",Debt:"E"},FI={Income:0,Credit:1,Employed:2,Debt:3};
+const VALS={Income:["Low","Medium","High"],Credit:["Bad","Good"],Employed:["No","Yes"],Debt:["Low","High"]};
+const match=(r,conds)=>conds.every(([f,v])=>r[FI[f]]===v);
+const cnt=(conds,lab)=>DATA.filter(r=>match(r,conds)&&r[4]===lab).length;
+const ent=(y,n)=>{const t=y+n;let h=0;for(const k of [y,n]){const p=k/t;if(p>0)h-=p*Math.log2(p)}return h};
+const f3=x=>x.toFixed(3);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const crit=conds=>conds.map(([f,v])=>`,$${COL[f]}$9:$${COL[f]}$22,"${v}"`).join("");
+function igOf(conds,feat){const y=cnt(conds,"Yes"),n=cnt(conds,"No"),N=y+n;let s=0;for(const v of VALS[feat]){const c=conds.concat([[feat,v]]),a=cnt(c,"Yes"),b=cnt(c,"No");if(a+b)s+=(a+b)/N*ent(a,b)}return {H:ent(y,n),S:s,IG:ent(y,n)-s}}
+
+/* ---------------- sheet builders (same cells and formulas as the workbook) ---------------- */
+const M={B:"Number of examples in this group with Approve = Yes.",C:"Number of examples in this group with Approve = No.",D:"Group size |S| = # Yes + # No.",E:"Share of Yes: p_Yes = # Yes ÷ |S|.",F:"Share of No: p_No = # No ÷ |S|.",G:"Entropy H = −p_Yes·log₂(p_Yes) − p_No·log₂(p_No). 0 = pure group, 1 = a 50/50 mix.",H:"Weight of this branch = its size ÷ the size of the node being split.",I:"Weighted entropy of this branch = weight × H."};
+function statCells(r,conds,nodeRow){const y=cnt(conds,"Yes"),n=cnt(conds,"No"),t=y+n,c=crit(conds);const cells=[
+ {c:"B",v:y,f:`=COUNTIFS($F$9:$F$22,"Yes"${c})`,n:1},{c:"C",v:n,f:`=COUNTIFS($F$9:$F$22,"No"${c})`,n:1},
+ {c:"D",v:t,f:`=B${r}+C${r}`,n:1},{c:"E",v:f3(y/t),f:`=B${r}/D${r}`,n:1},{c:"F",v:f3(n/t),f:`=C${r}/D${r}`,n:1},
+ {c:"G",v:f3(ent(y,n)),f:`=IF(E${r}=0,0,-E${r}*LOG(E${r},2))+IF(F${r}=0,0,-F${r}*LOG(F${r},2))`,n:1}];
+ if(nodeRow){const N=cnt(conds.slice(0,-1),"Yes")+cnt(conds.slice(0,-1),"No");cells.push({c:"H",v:f3(t/N),f:`=D${r}/D${nodeRow}`,n:1},{c:"I",v:f3(t/N*ent(y,n)),f:`=H${r}*G${r}`,n:1})}
+ for(const x of cells)x.m=M[x.c];return cells}
+function nodeSheet(row,conds,label,ans={}){const hdr=["node","# Yes","# No","|S|","p_Yes","p_No","H(S)"];
+ return {title:"Node S: "+(conds.length?conds.map(([f,v])=>f+" = "+v).join("  AND  "):"all 14 examples"),cols:"ABCDEFG",ans,sel:Object.keys(ans)[0]||"G"+row,
+  rows:[{r:row-1,h:1,cells:hdr.map((t,i)=>({c:"ABCDEFG"[i],v:t}))},{r:row,cells:[{c:"A",v:label,cls:"lab"}].concat(statCells(row,conds))}]}}
+function candSheet(start,nodeRow,conds,feat,ans={}){const cols="ABCDEFGHI",rows=[{r:start+1,h:1,cells:["value v of "+feat,"# Yes","# No","|S_v|","p_Yes","p_No","H(S_v)","weight |S_v|/|S|","weight · H(S_v)"].map((t,i)=>({c:cols[i],v:t}))}];
+ let r=start+2;const first=r;for(const v of VALS[feat]){rows.push({r,cells:[{c:"A",v,cls:"lab"}].concat(statCells(r,conds.concat([[feat,v]]),nodeRow))});r++}
+ const last=r-1,g=igOf(conds,feat),y=cnt(conds,"Yes"),n=cnt(conds,"No");
+ rows.push({r,cells:[{c:"A",v:"Σ (after split)",cls:"sum"},...["B","C","D"].map(c=>({c,v:c==="D"?y+n:c==="B"?y:n,f:`=SUM(${c}${first}:${c}${last})`,n:1,cls:"sum",m:"Column total – the branches together contain every example of the node."})),{c:"E",v:"",cls:"sum"},{c:"F",v:"",cls:"sum"},{c:"G",v:"",cls:"sum"},{c:"H",v:"1.000",f:`=SUM(H${first}:H${last})`,n:1,cls:"sum",m:"The weights always add up to 1."},{c:"I",v:f3(g.S),f:`=SUM(I${first}:I${last})`,n:1,cls:"sum",m:"Average entropy left after the split (weighted by branch size)."}]});
+ rows.push({r:r+1,cells:[{c:"A",span:8,v:`IG(S, ${feat})  =  H(S) − Σ weight·H(S_v)  =  ${f3(g.H)} − ${f3(g.S)}`,f:`="IG(S, ${feat})  =  H(S) − Σ weight·H(S_v)  =  "&TEXT(G${nodeRow},"0.000")&" − "&TEXT(I${r},"0.000")`,cls:"ig",m:"A sentence built from text pieces and two numbers."},{c:"I",v:f3(g.IG),f:`=G${nodeRow}-I${r}`,n:1,cls:"ig",m:"Information gain: how much the split lowers the entropy. Bigger = better split."}]});
+ return {title:"Candidate split: "+feat,cols,ans,sel:Object.keys(ans)[0]||"I"+(r+1),rows}}
+function subsetSheet(hdr,idx){const cols="ABCDEF",rows=[{r:hdr,h:1,cells:["#","Income","Credit history","Employed","Debt","Approve (y)"].map((t,i)=>({c:cols[i],v:t}))}];
+ idx.forEach((k,j)=>{const src=9+k,d=DATA[k];rows.push({r:hdr+1+j,cells:[k+1,...d].map((v,i)=>({c:cols[i],v,f:`=${cols[i]}${src}`,m:`Copies the value of cell ${cols[i]}${src} from the training data.`,cls:i===5?(v==="Yes"?"yes":"no"):""}))})});
+ return {title:"Examples in this node (copied from the training data)",cols,ans:{},sel:"F"+(hdr+1),rows}}
+function sumSheet(hdr,conds,feats,igRows,ans={}){const rows=[{r:hdr,h:1,cells:[{c:"A",v:"candidate feature"},{c:"B",v:"IG"}]}];
+ feats.forEach((f,j)=>rows.push({r:hdr+1+j,cells:[{c:"A",v:f,cls:"lab"},{c:"B",v:f3(igOf(conds,f).IG),f:`=I${igRows[j]}`,n:1,m:`Copies the information gain of ${f} from its candidate table (cell I${igRows[j]}).`}]}));
+ const a=hdr+1,b=hdr+feats.length,best=feats.slice().sort((x,y)=>igOf(conds,y).IG-igOf(conds,x).IG)[0];
+ rows.push({r:b+1,cells:[{c:"A",v:"best = max IG",cls:"ig"},{c:"B",v:best,f:`=INDEX(A${a}:A${b},MATCH(MAX(B${a}:B${b}),B${a}:B${b},0))`,cls:"ig",m:"Finds the largest IG, its position in the list, and returns the feature name at that position."}]});
+ rows.push({r:b+2,cells:[{c:"A",v:"max IG",cls:"ig"},{c:"B",v:f3(igOf(conds,best).IG),f:`=MAX(B${a}:B${b})`,n:1,cls:"ig",m:"The largest information gain among the candidates."}]});
+ return {title:"Choose the split",cols:"AB",ans,sel:Object.keys(ans)[0]||"B"+(b+1),rows}}
+function dataSheet(){const cols="ABCDEF",rows=[{r:8,h:1,cells:["#","Income","Credit history","Employed","Debt","Approve (y)"].map((t,i)=>({c:cols[i],v:t}))}];
+ DATA.forEach((d,k)=>rows.push({r:9+k,cells:[k+1,...d].map((v,i)=>({c:cols[i],v,cls:i===5?(v==="Yes"?"yes":"no"):""}))}));
+ return {title:"Training data – 14 loan applications (illustrative data)",cols,ans:{},sel:null,rows}}
+function rulesSheet(){const R=[["Income = High","Yes"],["Income = Low  AND  Credit = Bad","No"],["Income = Low  AND  Credit = Good  AND  Employed = No","No"],["Income = Low  AND  Credit = Good  AND  Employed = Yes","Yes"],["Income = Medium  AND  Debt = Low","Yes"],["Income = Medium  AND  Debt = High","No"]];
+ return {title:"The final tree as rules",cols:"AF",ans:{},sel:null,rows:[{r:336,h:1,cells:[{c:"A",v:"IF"},{c:"F",v:"THEN Approve ="}]}].concat(R.map((x,j)=>({r:337+j,cells:[{c:"A",v:x[0]},{c:"F",v:x[1],cls:x[1]==="Yes"?"yes":"no"}]})))}}
+
+/* ---------------- Excel function notes for the formula bar ---------------- */
+const FN=[[/COUNTIFS\(/,"<b>COUNTIFS</b>(range1, criterion1, range2, criterion2, …) counts the rows where <i>every</i> range matches its criterion at the same time. Here column F (Approve) must equal the label, and each extra pair adds one condition of the node."],
+[/SUM\(/,"<b>SUM</b>(range) adds up all numbers in the range."],
+[/LOG\(/,"<b>LOG</b>(number, base) is the logarithm. LOG(x, 2) = log₂x, so entropy is measured in bits."],
+[/IF\(/,"<b>IF</b>(test, value if true, value if false). IF(E=0, 0, …) returns 0 when a share is 0, because LOG(0) is an error (#NUM!) and by convention 0·log₂0 = 0."],
+[/INDEX\(/,"<b>INDEX</b>(range, n) returns the n-th item of the range."],
+[/MATCH\(/,"<b>MATCH</b>(value, range, 0) returns the position (1, 2, 3 …) of the value in the range; the 0 asks for an exact match."],
+[/MAX\(/,"<b>MAX</b>(range) returns the largest number in the range."],
+[/TEXT\(/,"<b>TEXT</b>(number, \"0.000\") turns a number into text with three decimals, so it can be put inside a sentence."],
+[/&/,"<b>&amp;</b> glues pieces of text together into one piece of text."],
+[/\$/,"<b>$</b> makes a reference absolute: <code>$F$9:$F$22</code> stays exactly the same when the formula is copied to another cell, while a reference without $ (like <code>B33</code>) moves along with the copy."]];
+function explain(cell,ref){let out=`<div><b>${ref}</b>: ${cell.m||""}</div>`;const f=cell.f;if(!f)return out;const items=[];
+ if(/^=[A-Z]\d+$/.test(f))items.push(`<b>=${f.slice(1)}</b> just shows the value of another cell.`);
+ for(const [re,t] of FN)if(re.test(f))items.push(t);
+ if(/[A-Z]\d+[+\-*\/][A-Z$]/.test(f)||/^=-?[A-Z]+\d+[*\/+-]/.test(f))items.push("<b>+ − * /</b> work like a calculator on the values of the cells.");
+ return out+(items.length?`<ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>`:"")}
+
+/* ---------------- the exercise script ---------------- */
+const B=[];const add=(t,o)=>B.push(Object.assign({t},o));
+const root=[],low=[["Income","Low"]],med=[["Income","Medium"]],lg=[["Income","Low"],["Credit","Good"]];
+const num=(id,step,text,fields,hint,explain)=>add("q",{id,step,kind:"num",text,fields,hint,explain});
+const PAT=[2,1,3,0,1,3,2,0,3,1,0,2];let nch=0;
+const place=(opts,ok)=>{const p=PAT[nch++%PAT.length]%opts.length,others=opts.filter((_,i)=>i!==ok),out=others.slice(0,p).concat([opts[ok]],others.slice(p));return [out,p]};
+const ch=(id,step,text,opts,ok,hint,explain)=>{const [o,p]=place(opts,ok);add("q",{id,step,kind:"ch",text,opts:o,ok:p,hint,explain})};
+const T=(step,html)=>add("txt",{step,html});
+const S=(step,sheet)=>add("sheet",{step,sheet});
+const H0=igOf(root,"Income").H;
+
+add("step",{step:0,html:"<small>Step 0</small><h2>The data and the uncertainty at the start</h2>"});
+T(0,`<p>The bank has 14 past loan applications. Each has four <b>features</b> (Income, Credit history, Employed, Debt) and the <b>label</b> we want to predict: <b>Approve</b> = Yes or No. A decision tree asks questions about the features, one at a time, until every group of applications is pure (all Yes or all No).</p><p>ID3 measures how mixed a group is with <b>entropy</b> and picks the question that lowers it the most (<b>information gain</b>). Yellow <b>?</b> cells are the ones you will fill in.</p>`);
+S(0,dataSheet());
+S(0,nodeSheet(29,root,"root (all data)",{B29:"q1",C29:"q1",E29:"q2",F29:"q2",G29:"q2"}));
+num("q1",0,"How many of the 14 applications were approved, and how many were rejected? (cells B29 and C29)",[["# Yes",9,0],["# No",5,0]],"Count the Yes and No values in column F (rows 9–22).","There are 9 Yes and 5 No. The sheet uses <code>=COUNTIFS($F$9:$F$22,\"Yes\")</code> → 9 and the same with \"No\" → 5. D29 adds them: 9 + 5 = 14.");
+ch("x1",0,"Excel check: which formula is in cell C29 (the number of No answers)?",["=COUNTIFS($F$9:$F$22,\"No\")","=COUNTIF(F9:F22,No)","=SUM($F$9:$F$22,\"No\")","=COUNTIFS(\"No\",$F$9:$F$22)"],0,"COUNTIFS wants the range first, then the criterion; text criteria need quotation marks.","<code>=COUNTIFS($F$9:$F$22,\"No\")</code>: range first, criterion second, text in quotes. Without quotes Excel looks for a cell named No; SUM adds numbers and cannot count text.");
+num("q2",0,"What is the entropy of the whole dataset, H(S)? (cell G29, 3 decimals)",[["H(S)",H0,0.005]],"p_Yes = 9/14 = 0.643 and p_No = 5/14 = 0.357. Compute −0.643·log₂(0.643) − 0.357·log₂(0.357).",`H = −(9/14)·log₂(9/14) − (5/14)·log₂(5/14) = 0.410 + 0.530 = <b>${f3(H0)}</b>. Close to 1 → the data is quite mixed. In Excel: <code>=IF(E29=0,0,-E29*LOG(E29,2))+IF(F29=0,0,-F29*LOG(F29,2))</code>.`);
+ch("x2",0,"Excel check: why is each part of the entropy formula wrapped in IF(E29=0, 0, …)?",["Because LOG(0) gives an error, and 0·log₂0 must count as 0","To round the result to 0 decimals","Because Excel cannot multiply negative numbers","To make the formula run faster"],0,"What is the logarithm of 0?","log₂(0) is minus infinity, so Excel's LOG(0) returns the error #NUM!. A share of 0 contributes nothing to the entropy (0·log₂0 = 0 by convention), so the IF returns 0 in that case and avoids the error.");
+
+add("step",{step:1,html:"<small>Step 1</small><h2>Root node: try every feature on all 14 examples</h2>"});
+T(1,`<p>For each candidate feature we split the 14 examples by its values, compute the entropy of every branch, average those entropies weighted by branch size, and subtract the result from H(S) = ${f3(H0)}. That difference is the <b>information gain</b>.</p>`);
+S(1,candSheet(31,29,root,"Income",{B33:"q3",C33:"q3",D33:"q3",E33:"q4",F33:"q4",G33:"q4",I33:"q4",I36:"q5",I37:"q5",A37:"q5"}));
+num("q3",1,"Income = Low: how many of these applications are Yes and how many are No? (cells B33, C33)",[["# Yes",2,0],["# No",3,0]],"Look at rows 13–17 of the data (Income = Low) and count column F.","Rows 13–17 have Approve = No, No, Yes, No, Yes → <b>2 Yes, 3 No</b>. B33 is <code>=COUNTIFS($F$9:$F$22,\"Yes\",$B$9:$B$22,\"Low\")</code>: two conditions, Approve = Yes AND Income = Low.");
+num("q4",1,"What is the entropy of the Income = Low branch, H(S_Low)? (cell G33)",[["H",ent(2,3),0.005]],"p_Yes = 2/5 = 0.4, p_No = 0.6.",`H = −0.4·log₂0.4 − 0.6·log₂0.6 = 0.529 + 0.442 = <b>${f3(ent(2,3))}</b>: almost a 50/50 mix.`);
+num("q5",1,"Now the information gain of Income, IG(S, Income). (cell I37) The Medium branch has H = 0.971 and High has H = 0.",[["IG",igOf(root,"Income").IG,0.005]],"Weights are 5/14, 5/14 and 4/14. Weighted entropy = 5/14·0.971 + 5/14·0.971 + 4/14·0. Then IG = 0.940 − that.",`Σ weight·H = 0.357·0.971 + 0.357·0.971 + 0.286·0 = ${f3(igOf(root,"Income").S)}, so IG = ${f3(H0)} − ${f3(igOf(root,"Income").S)} = <b>${f3(igOf(root,"Income").IG)}</b>. In Excel, column H is <code>=D33/D29</code>, column I is <code>=H33*G33</code>, I36 is <code>=SUM(I33:I35)</code> and I37 is <code>=G29-I36</code>.`);
+ch("x3",1,"Excel check: the formulas in this table use $F$9:$F$22 (with $ signs) but B33, D29 without them. Why the dollar signs?",["So the data range stays fixed when the formula is copied to other cells","Because the values in column F are money","To hide the column from other users","Dollar signs make the formula count only numbers"],0,"Think about copying a formula one row down.","A $ locks the column letter and/or row number. When B33 is copied down to B34, a plain reference like B33 would shift to B34, but $F$9:$F$22 keeps pointing at the full data column – exactly what every count needs.");
+S(1,candSheet(42,29,root,"Credit"));S(1,candSheet(53,29,root,"Employed"));S(1,candSheet(64,29,root,"Debt"));
+T(1,"<p>The three other candidates are computed the same way – click their cells to check the formulas.</p>");
+S(1,sumSheet(76,root,FEAT,[37,47,58,69],{B81:"q6",B82:"q6"}));
+ch("q6",1,"Which feature should ID3 put at the root of the tree? (cell B81)",["Income","Credit","Employed","Debt"],0,"Compare the four IG values: ID3 takes the largest.",`Income has IG = ${f3(igOf(root,"Income").IG)}, far above Credit (${f3(igOf(root,"Credit").IG)}), Debt (${f3(igOf(root,"Debt").IG)}) and Employed (${f3(igOf(root,"Employed").IG)}). The root asks about <b>Income</b>.`);
+ch("x4",1,"Excel check: what does =INDEX(A77:A80,MATCH(MAX(B77:B80),B77:B80,0)) return?",["The name of the feature with the largest IG","The largest IG value","The position of the largest IG (a number 1–4)","The sum of the four IG values"],0,"Read it from the inside out: MAX, then MATCH, then INDEX.","MAX(B77:B80) finds the largest IG (0.247). MATCH(…, B77:B80, 0) finds its position in the list (1). INDEX(A77:A80, 1) returns the 1st name: <b>Income</b>. B82 holds the value itself with <code>=MAX(B77:B80)</code>.");
+ch("q7",1,"Income has three branches: Low (2 Yes, 3 No), Medium (3 Yes, 2 No) and High (4 Yes, 0 No). Which branch is already a leaf?",["High","Low","Medium","None of them"],0,"A leaf is a pure group: entropy 0.","Income = High contains only Yes (entropy 0), so it becomes a leaf <b>Approve = Yes</b>. Low and Medium are mixed and must be split further (steps 2 and 3).");
+
+add("step",{step:2,html:"<small>Step 2</small><h2>Node Income = Low: split the 5 low-income applications</h2>"});
+T(2,"<p>We repeat the same procedure, but only with the examples that reach this node and only with the features not used yet (Credit, Employed, Debt). Every COUNTIFS now gets one more condition: Income = Low.</p>");
+S(2,nodeSheet(100,low,"Income = Low"));S(2,subsetSheet(103,[4,5,6,7,8]));
+S(2,candSheet(110,100,low,"Credit",{I113:"q8",I114:"q8",I115:"q8",A115:"q8",G113:"q8",E113:"q8",F113:"q8"}));
+num("q8",2,"What is IG(S, Credit) for this node? (cell I115) Hint in the table: Credit = Bad has 0 Yes and 2 No.",[["IG",igOf(low,"Credit").IG,0.005]],"Credit = Good has 2 Yes and 1 No, so H(Good) = 0.918; H(Bad) = 0. The weights are 2/5 and 3/5, and H(S) = 0.971.",`Σ weight·H = 2/5·0 + 3/5·0.918 = ${f3(igOf(low,"Credit").S)}, so IG = 0.971 − ${f3(igOf(low,"Credit").S)} = <b>${f3(igOf(low,"Credit").IG)}</b>.`);
+num("x5",2,"Excel check: cell B112 counts Yes for Income = Low AND Credit = Bad. How many (range, criterion) pairs does its COUNTIFS contain?",[["pairs",3,0]],"One pair for the label, plus one pair for each condition.","Three pairs: <code>=COUNTIFS($F$9:$F$22,\"Yes\",$B$9:$B$22,\"Low\",$C$9:$C$22,\"Bad\")</code> – Approve = Yes, Income = Low, Credit = Bad. Each level of the tree adds one pair.");
+S(2,candSheet(126,100,low,"Employed"));S(2,candSheet(142,100,low,"Debt"));
+S(2,sumSheet(159,low,["Credit","Employed","Debt"],[115,131,147],{B163:"q9",B164:"q9"}));
+ch("q9",2,"Which feature splits the node Income = Low? (cell B163)",["Credit","Employed","Debt"],0,"Compare the three IG values in the table.",`Credit (IG ${f3(igOf(low,"Credit").IG)}) beats Employed (${f3(igOf(low,"Employed").IG)}) and Debt (${f3(igOf(low,"Debt").IG)}).`);
+ch("q10",2,"What happens to the branch Income = Low AND Credit = Bad (0 Yes, 2 No)?",["It becomes a leaf: Approve = No","It becomes a leaf: Approve = Yes","It is split again on Employed","It is removed from the tree"],0,"Its entropy is 0.","Both examples are No → entropy 0 → a leaf <b>Approve = No</b>. The Credit = Good branch (2 Yes, 1 No) is still mixed and is split in step 4.");
+
+add("step",{step:3,html:"<small>Step 3</small><h2>Node Income = Medium: the 5 middle-income applications</h2>"});
+S(3,nodeSheet(187,med,"Income = Medium"));S(3,subsetSheet(190,[9,10,11,12,13]));
+ch("q11",3,"Look at the 5 examples above. Which feature separates Yes from No perfectly?",["Debt","Credit","Employed","None of them"],0,"Find the column whose value alone tells you the label.","Debt = Low → Yes, Yes, Yes; Debt = High → No, No. Both branches are pure, so <b>Debt</b> splits the node perfectly.");
+S(3,candSheet(197,187,med,"Credit"));S(3,candSheet(213,187,med,"Employed"));
+S(3,candSheet(229,187,med,"Debt",{I231:"q12",I232:"q12",I233:"q12",I234:"q12",A234:"q12"}));
+num("q12",3,"So what is IG(S, Debt) for this node? (cell I234)",[["IG",igOf(med,"Debt").IG,0.005]],"Both branches are pure, so the weighted entropy after the split is 0.",`IG = H(S) − 0 = <b>${f3(igOf(med,"Debt").IG)}</b>: the largest gain possible here – all the uncertainty disappears.`);
+S(3,sumSheet(246,med,["Credit","Employed","Debt"],[202,218,234]));
+T(3,"<p>Debt wins. Debt = Low becomes a leaf <b>Yes</b>, Debt = High a leaf <b>No</b>.</p>");
+
+add("step",{step:4,html:"<small>Step 4</small><h2>Node Income = Low AND Credit = Good</h2>"});
+S(4,nodeSheet(274,lg,"Income = Low AND Credit = Good",{E274:"q13",F274:"q13",G274:"q13"}));S(4,subsetSheet(277,[6,7,8]));
+num("q13",4,"This node has 2 Yes and 1 No. What is its entropy H(S)? (cell G274)",[["H",ent(2,1),0.005]],"p_Yes = 2/3, p_No = 1/3.",`H = −(2/3)·log₂(2/3) − (1/3)·log₂(1/3) = 0.390 + 0.528 = <b>${f3(ent(2,1))}</b>.`);
+S(4,candSheet(282,274,lg,"Employed"));
+S(4,candSheet(303,274,lg,"Debt",{G305:"q14",I305:"q14",I307:"q14",I308:"q14",A308:"q14"}));
+num("q14",4,"Compute IG(S, Debt) for this node. (cell I308) Debt = Low has 1 Yes, 1 No; Debt = High has 1 Yes.",[["IG",igOf(lg,"Debt").IG,0.005]],"H(Debt = Low) = 1 (a 50/50 mix) with weight 2/3; H(Debt = High) = 0 with weight 1/3.",`Σ weight·H = 2/3·1 + 1/3·0 = 0.667, so IG = 0.918 − 0.667 = <b>${f3(igOf(lg,"Debt").IG)}</b>.`);
+S(4,sumSheet(325,lg,["Employed","Debt"],[287,308],{B328:"q15",B329:"q15"}));
+ch("q15",4,"Which feature splits this last node? (cell B328)",["Employed","Debt"],0,"Compare 0.918 with your answer to the previous question.",`Employed (IG ${f3(igOf(lg,"Employed").IG)}) splits the node perfectly: Employed = No → No, Employed = Yes → Yes. Every leaf is now pure, so ID3 stops.`);
+
+add("step",{step:5,html:"<small>Finish</small><h2>The final tree: depth 3, six leaves</h2>"});
+S(5,rulesSheet());
+ch("q16",5,"Use the tree: a new applicant has Income = Low, Credit = Good, Employed = No, Debt = Low. Approve?",["No","Yes"],0,"Follow the branches: Income → Credit → Employed.","Income = Low → Credit = Good → Employed = No → leaf <b>No</b>. Debt is never asked on this path.");
+ch("q17",5,"Another applicant: Income = Medium, Credit = Bad, Employed = Yes, Debt = Low. Approve?",["Yes","No"],0,"For Income = Medium the tree only asks about Debt.","Income = Medium → Debt = Low → leaf <b>Yes</b>. Credit and Employed do not matter on this path.");
+add("end",{step:5});
+
+const QS=B.filter(b=>b.t==="q");
+
+/* ---------------- state ---------------- */
+let st={};
+try{st=JSON.parse(localStorage.getItem("id3-ex-v2")||"{}")||{}}catch(e){st={}}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({st}));
+const save=()=>{try{localStorage.setItem("id3-ex-v2",JSON.stringify(st))}catch(e){}};
+const S_=id=>st[id]||(st[id]={tries:0,done:0,ok:0,pick:null,vals:[]});
+const isDone=id=>!!(st[id]&&st[id].done);
+
+/* ---------------- rendering ---------------- */
+const flow=document.getElementById("flow");
+function sheetHTML(sh,bi){const ans=sh.ans||{};let sel=sh.sel;const cells={};
+ for(const row of sh.rows)for(const c of row.cells)cells[c.c+row.r]=c;
+ const cur=(st._sel&&st._sel[bi])||sel;const cc=cur&&cells[cur];
+ const bar=cc&&cc.f?`<div class="fx"><div class="ref">${cur}</div><div class="ic">fx</div><div class="f">${esc(cc.f)}</div></div><div class="why">${explain(cc,cur)}</div>`:"";
+ const letters=sh.cols.split("");
+ let h=`<div class="sheet" data-b="${bi}"><div class="ttl">${esc(sh.title)}</div>${bar}<div class="scroll"><table class="g"><thead><tr><th></th>${letters.map(l=>`<th>${l}</th>`).join("")}</tr></thead><tbody>`;
+ for(const row of sh.rows){h+=`<tr><td class="rn">${row.r}</td>`;let skip=0;
+  for(const L of letters){if(skip){skip--;continue}const c=row.cells.find(x=>x.c===L);
+   if(!c){h+="<td></td>";continue}
+   const ref=L+row.r,q=ans[ref],hidden=q&&!isDone(q);
+   let cls=[row.h?"h":"",c.cls||"",c.n?"n":"",c.f?"fm":"",ref===cur?"on":""];
+   let v=hidden?"?":c.v;if(hidden)cls.push("q");
+   const span=c.span?` colspan="${c.span}"`:"";if(c.span)skip=c.span-1;
+   h+=`<td class="${cls.join(" ").trim()}"${span}${c.f?` data-ref="${ref}"`:""}>${esc(v)}</td>`}
+  h+="</tr>"}
+ return h+"</tbody></table></div></div>"}
+function qHTML(q){const s=S_(q.id),locked=s.done,dots=[0,1,2].map(i=>`<i class="${i<s.tries?(s.ok&&i===s.tries-1?"good":"used"):""}"></i>`).join("");
+ let body="";
+ if(q.kind==="num")body=`<div class="fields">${q.fields.map((f,i)=>`<label for="${q.id}-${i}">${f[0]}<input type="text" inputmode="decimal" id="${q.id}-${i}" value="${esc(s.vals[i]??"")}" ${locked?"disabled":""} autocomplete="off"></label>`).join("")}${locked?"":`<button data-q="${q.id}">Check</button>`}</div>`;
+ else body=`<div class="opts">${q.opts.map((o,i)=>{let c="opt";if(locked&&i===q.ok)c+=" right";else if(locked&&s.pick===i&&!s.ok)c+=" wrong";else if(!locked&&s.wrongs&&s.wrongs.includes(i))c+=" wrong";return `<label class="${c}"><input type="radio" name="${q.id}" value="${i}" ${s.pick===i?"checked":""} ${locked?"disabled":""}><span>${esc(o)}</span></label>`}).join("")}</div>${locked?"":`<div style="margin-top:10px"><button data-q="${q.id}">Check</button></div>`}`;
+ let fb="";
+ if(s.done&&s.ok)fb=`<div class="fb ok"><p><b>Correct${s.tries>1?" (try "+s.tries+" of 3)":" on the first try"}!</b></p><p>${q.explain}</p></div>`;
+ else if(s.done)fb=`<div class="fb rev"><p><b>That was the last try – here is the answer.</b> ${q.kind==="num"?"Answer: "+q.fields.map(f=>f[0]+" = "+(f[2]?f3(f[1]):f[1])).join(", "):"Answer: "+esc(q.opts[q.ok])}</p><p>${q.explain}</p></div>`;
+ else if(s.tries)fb=`<div class="fb bad"><p><b>Not quite.</b> ${3-s.tries} ${3-s.tries===1?"try":"tries"} left.</p><p>Hint: ${q.hint}</p></div>`;
+ return `<div class="qbox${s.done?" done":""}" id="box-${q.id}"><div class="qhead"><span>Question ${QS.indexOf(q)+1} of ${QS.length}</span><span class="tries" title="tries used">${dots}</span></div><div class="qtext">${q.text}</div>${body}${fb}</div>`}
+function render(){let h="",stop=false;
+ B.forEach((b,i)=>{if(stop)return;
+  if(b.t==="step"||b.t==="txt")h+=b.t==="step"?`<div class="step">${b.html}</div>`:`<div class="txt">${b.html}</div>`;
+  else if(b.t==="sheet")h+=sheetHTML(b.sheet,i);
+  else if(b.t==="q"){h+=qHTML(b);if(!isDone(b.id)){stop=true;h+=`<div class="lock">Answer the question above to continue – the next part of the sheet opens after it.</div>`}}
+  else if(b.t==="end"){const ok=QS.filter(q=>st[q.id]&&st[q.id].ok).length,first=QS.filter(q=>st[q.id]&&st[q.id].ok&&st[q.id].tries===1).length;
+   h+=`<div class="qbox done"><h3>Well done – the tree is complete.</h3><p>You solved <b>${ok}</b> of ${QS.length} questions (${first} on the first try). Every training example ends in a pure leaf, so the tree classifies all 14 applications correctly.</p><button class="ghost" id="reset2">Start over</button></div>`}});
+ h+=guide();flow.innerHTML=h;progress();drawTree()}
+function progress(){const n=QS.filter(q=>isDone(q.id)).length,ok=QS.filter(q=>st[q.id]&&st[q.id].ok).length,rev=n-ok;
+ document.getElementById("pbar").style.width=(100*n/QS.length)+"%";
+ document.getElementById("pnum").textContent=`${n} of ${QS.length} questions done`;
+ document.getElementById("pscore").textContent=`${ok} correct · ${rev} revealed`;
+ document.getElementById("score2").innerHTML=`<b>${ok}</b> correct, <b>${rev}</b> revealed, ${QS.length-n} to go`}
+
+/* ---------------- checking answers ---------------- */
+function check(id){const q=QS.find(x=>x.id===id),s=S_(id);if(s.done)return;
+ let right;
+ if(q.kind==="num"){s.vals=q.fields.map((f,i)=>document.getElementById(`${id}-${i}`).value.trim());
+  if(s.vals.some(v=>v===""))return flash(id,"Please fill in every box.");
+  right=q.fields.every((f,i)=>{const x=Number(s.vals[i].replace(",","."));return isFinite(x)&&Math.abs(x-f[1])<=(f[2]||0)+1e-9})}
+ else{const sel=document.querySelector(`input[name="${id}"]:checked`);if(!sel)return flash(id,"Please choose an answer.");
+  s.pick=Number(sel.value);right=s.pick===q.ok;if(!right){s.wrongs=s.wrongs||[];if(!s.wrongs.includes(s.pick))s.wrongs.push(s.pick)}}
+ s.tries++;if(right){s.done=1;s.ok=1}else if(s.tries>=3){s.done=1;s.ok=0}
+ save();render();const box=document.getElementById("box-"+id);if(box)box.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+function flash(id,msg){const box=document.getElementById("box-"+id);let f=box.querySelector(".fb.tmp");if(!f){f=document.createElement("div");f.className="fb bad tmp";box.appendChild(f)}f.textContent=msg}
+flow.addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b)return check(b.dataset.q);
+ const td=e.target.closest("td[data-ref]");if(td){const bi=td.closest(".sheet").dataset.b;st._sel=st._sel||{};st._sel[bi]=td.dataset.ref;render()}
+ if(e.target.id==="reset2")reset()});
+flow.addEventListener("input",e=>{const t=e.target;if(t.matches("input[type=text]")){const [id,i]=t.id.split("-");const s=S_(id);s.vals[Number(i)]=t.value;save()}});
+flow.addEventListener("change",e=>{const t=e.target;if(t.matches("input[type=radio]")){const s=S_(t.name);s.pick=Number(t.value);save()}});
+flow.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[type=text]")){const id=e.target.id.split("-")[0];check(id)}});
+let armed=0;
+function reset(){st={};save();render();window.scrollTo({top:0})}
+document.getElementById("reset").addEventListener("click",e=>{if(!armed){armed=1;e.target.textContent="Click again to confirm";setTimeout(()=>{armed=0;e.target.textContent="Start over"},3000);return}armed=0;e.target.textContent="Start over";reset()});
+
+/* ---------------- the tree drawing ---------------- */
+const svg=document.getElementById("tree");
+function drawTree(){const W=svg.clientWidth||420,Hh=svg.clientHeight||360;if(!W)return;
+ const d=id=>isDone(id),slot=i=>18+(i+0.5)*(W-36)/6,bw=Math.min((W-36)/6*0.94,92),bh=46,lv=[10,108,206,304].map(y=>y*(Hh/360));
+ const cy=(y,n)=>({y,n:cnt(n,"Yes")+" Y · "+cnt(n,"No")+" N"});
+ const N=[];const E=[];
+ const node=(id,x,y,title,conds,kind,parent,edge)=>{N.push({id,x,y,title,sub:cnt(conds,"Yes")+" : "+cnt(conds,"No"),kind});if(parent)E.push({a:parent,b:{x,y},edge})};
+ const xL=(slot(0)+(slot(1)+slot(2))/2)/2,xM=(slot(3)+slot(4))/2,xH=slot(5),xR=(xL+xM+xH)/3,xG=(slot(1)+slot(2))/2;
+ const step=(QS.find(q=>!d(q.id))||{step:9}).step;
+ const R={x:xR,y:lv[0]};node("root",xR,lv[0],d("q6")?"Income?":"all data",[],d("q6")?"dec":"pend");
+ if(d("q6")){
+  const Lp={x:xL,y:lv[1]};node("low",xL,lv[1],d("q9")?"Credit?":"?",low,d("q9")?"dec":"pend",R,"Low");
+  node("med",xM,lv[1],d("q11")?"Debt?":"?",med,d("q11")?"dec":"pend",R,"Medium");
+  node("high",xH,lv[1],d("q7")?"Yes":"?",[["Income","High"]],d("q7")?"yes":"pend",R,"High");
+  if(d("q9")){const P={x:xL,y:lv[1]};node("bad",slot(0),lv[2],d("q10")?"No":"?",[["Income","Low"],["Credit","Bad"]],d("q10")?"no":"pend",P,"Bad");
+   node("good",xG,lv[2],d("q15")?"Employed?":"?",lg,d("q15")?"dec":"pend",P,"Good");
+   if(d("q15")){const G={x:xG,y:lv[2]};node("en",slot(1),lv[3],"No",lg.concat([["Employed","No"]]),"no",G,"No");node("ey",slot(2),lv[3],"Yes",lg.concat([["Employed","Yes"]]),"yes",G,"Yes")}}
+  if(d("q11")){const P={x:xM,y:lv[1]};const done=d("q12");node("ml",slot(3),lv[2],done?"Yes":"?",med.concat([["Debt","Low"]]),done?"yes":"pend",P,"Low");node("mh",slot(4),lv[2],done?"No":"?",med.concat([["Debt","High"]]),done?"no":"pend",P,"High")}}
+ const curId={0:"root",1:"root",2:"low",3:"med",4:"good"}[step];
+ let s="";
+ for(const e of E){const x1=e.a.x,y1=e.a.y+bh,x2=e.b.x,y2=e.b.y,my=(y1+y2)/2;
+  s+=`<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
+  const lx=x1+(x2-x1)*0.55,ly=my;s+=`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--panel);stroke-width:5px">${esc(e.edge)}</text>`}
+ for(const n of N){const col={dec:["var(--decf)","var(--green)"],yes:["var(--leafy)","var(--green)"],no:["var(--leafn)","var(--red)"],pend:["var(--panel)","var(--muted)"]}[n.kind];
+  const on=n.id===curId;
+  s+=`<rect x="${n.x-bw/2}" y="${n.y}" width="${bw}" height="${bh}" rx="7" fill="${col[0]}" stroke="${on?"#e0a800":col[1]}" stroke-width="${on?3.5:1.6}" ${n.kind==="pend"?'stroke-dasharray="5 4"':""}/>`;
+  s+=`<text x="${n.x}" y="${n.y+19}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${esc(n.title)}</text><text x="${n.x}" y="${n.y+36}" text-anchor="middle" font-size="13" fill="var(--muted)">${esc(n.sub)}</text>`}
+ if(!d("q6"))s+=`<text x="${W/2}" y="${Hh*0.55}" text-anchor="middle" font-size="15" fill="var(--muted)">The tree grows here as you answer.</text>`;
+ svg.innerHTML=s;
+ document.getElementById("now").innerHTML=step<5?`working on: <b>${{0:"root data",1:"root split",2:"Income = Low",3:"Income = Medium",4:"Low & Good"}[step]}</b>`:step===5?"<b>tree complete</b> – try it":"<b>done</b>"}
+const ro=new ResizeObserver(drawTree);ro.observe(svg);
+
+/* ---------------- Excel guide ---------------- */
+function guide(){return `<section class="guide"><h2>The computations and the Excel functions in this sheet</h2>
+<div class="txt"><p><b>Entropy</b> measures how mixed a group is: H = −p_Yes·log₂(p_Yes) − p_No·log₂(p_No). It is 0 when every example has the same label and 1 for a 50/50 mix. <b>Information gain</b> of a feature = the entropy before the split minus the size-weighted average entropy of its branches. ID3 splits on the feature with the largest gain, then repeats inside every impure branch with the features not used yet, and stops when every branch is pure.</p>
+<p>Every table above has the same columns: # Yes and # No (counting), |S| (their sum), p_Yes and p_No (shares), H (entropy), weight (branch size ÷ node size) and weight·H. Click any cell with a formula to see it in the formula bar.</p></div>
+<dl>
+<dt>=A13, =B13</dt><dd>A cell reference: shows the value of another cell. The "Examples in this node" tables copy rows of the training data this way.</dd>
+<dt>B9:B22</dt><dd>A range: all cells from B9 down to B22 (one column of the data).</dd>
+<dt>$F$9:$F$22</dt><dd>An absolute reference. The $ signs stop the reference from moving when the formula is copied, so every count always looks at the whole data column.</dd>
+<dt>+ − * /</dt><dd>Arithmetic, as on a calculator: <code>=B33+C33</code> (group size), <code>=B33/D33</code> (share), <code>=H33*G33</code> (weight × entropy).</dd>
+<dt>COUNTIFS(r1, c1, r2, c2, …)</dt><dd>Counts the rows that meet all conditions at once. <code>=COUNTIFS($F$9:$F$22,"Yes",$B$9:$B$22,"Low")</code> = number of applications with Approve = Yes AND Income = Low. Deeper nodes add one more (range, criterion) pair per level.</dd>
+<dt>SUM(range)</dt><dd>Adds numbers: the Σ row totals counts, weights and weighted entropies.</dd>
+<dt>LOG(x, 2)</dt><dd>Base-2 logarithm, used in the entropy.</dd>
+<dt>IF(test, a, b)</dt><dd>Returns a when the test is true, otherwise b. <code>IF(E29=0,0,…)</code> avoids LOG(0), which would be an error.</dd>
+<dt>MAX(range)</dt><dd>The largest value: the best information gain.</dd>
+<dt>MATCH(x, range, 0)</dt><dd>Position of x in the range (0 = exact match).</dd>
+<dt>INDEX(range, n)</dt><dd>The n-th item of a range. Together: <code>=INDEX(A77:A80,MATCH(MAX(B77:B80),B77:B80,0))</code> returns the name of the feature with the largest IG.</dd>
+<dt>TEXT(x, "0.000") and &amp;</dt><dd>TEXT formats a number as text with 3 decimals; &amp; glues texts together. The IG row uses them to write the sentence "IG(S, Income) = H(S) − … = 0.940 − 0.694".</dd>
+</dl></section>`}
+
+const start=d=>{if(d&&d.st)st=d.st;render()};
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
