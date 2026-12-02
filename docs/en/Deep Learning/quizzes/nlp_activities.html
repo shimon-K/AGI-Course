@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NLP Lecture 5 – Interactive Activities</title>
+<style>
+/* VOICE a calm teacher's handout: short paragraphs, one idea at a time, then something to try
+   IDEA the Excel convention carried over: yellow fields are inputs, everything else recomputes live
+   PICTURE small tables, soft heat-shading and plain bars – no dashboards
+   COLOUR warm off-white paper, ink text, one teal accent, pale yellow inputs
+   TYPE system UI font for text, monospace only for formulas
+   LAYOUT one readable column (max 860px); a menu page of activity cards; a slim top bar to go back */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfaf6,#16181b);--paper:light-dark(#ffffff,#1e2125);--ink:light-dark(#1f2328,#e8e6e1);--muted:light-dark(#5f6670,#a4a9b0);
+ --line:light-dark(#e4e1d8,#30343a);--soft:light-dark(#f3f1ea,#24282d);--accent:light-dark(#0f766e,#4fd1c5);--accent-ink:light-dark(#ffffff,#0b1f1d);
+ --input:light-dark(#fff6cc,#3a3418);--input-line:light-dark(#e8d77a,#6b5f22);--good:light-dark(#1a7f37,#56d37a);--goodbg:light-dark(#e6f4ea,#173322);
+ --bad:light-dark(#b42318,#ff8a80);--badbg:light-dark(#fdecea,#3a1d1b);--note:light-dark(#eef6f5,#1a2b2a)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);overflow-wrap:anywhere}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:860px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.top .ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+main{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 12px;letter-spacing:-.01em}
+h2{font-size:22px;margin:48px 0 10px;line-height:1.3}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:10px 0}
+.lead{font-size:18px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--muted);margin-right:6px}
+.tag.pg{background:var(--note);color:var(--accent)}
+button,.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=number],textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--input);border:1px solid var(--input-line);border-radius:8px;padding:7px 10px}
+select{background:var(--input)}
+textarea{width:100%;min-height:84px;resize:vertical}
+input[type=range]{accent-color:var(--accent);width:180px}
+label.f{display:flex;gap:10px;align-items:center;margin:8px 0}
+label.f>span:first-child{min-width:42px;font-weight:600}
+label.f input[type=text]{flex:1;min-width:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.legend{font-size:14px;color:var(--muted)}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--input);border:1px solid var(--input-line);vertical-align:-2px;margin-right:4px}
+.note{background:var(--note);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 16px;margin:14px 0}
+.try{border:1px dashed var(--accent);border-radius:10px;padding:10px 16px;margin:14px 0}
+.try b:first-child{color:var(--accent)}
+.try ul{margin:6px 0 0;padding-left:20px}
+.formula{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;background:var(--soft);padding:2px 6px;border-radius:5px}
+.scroll{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-weight:600;color:var(--muted);font-size:14px}
+td.n,th.n{text-align:right}
+td.hl{font-weight:700}
+td.dim{color:var(--muted)}
+tr.best td{font-weight:700}
+.cap{font-size:14px;color:var(--muted);margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:15px;padding:3px 10px;border-radius:7px;background:var(--soft);border:1px solid var(--line)}
+.chip.match{background:var(--goodbg);border-color:var(--good);color:var(--good);font-weight:600}
+.chip.acc{background:var(--note);border-color:var(--accent)}
+.bars{display:grid;grid-template-columns:max-content 1fr max-content;gap:6px 12px;align-items:center;margin:10px 0;font-size:15px}
+.bar{height:16px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px}
+.bar i.g{background:color-mix(in srgb,var(--muted) 55%,transparent)}
+.bar.two{height:22px}.bar.two i{height:10px}.bar.two i.b{top:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+details{margin:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+details>summary{cursor:pointer;padding:10px 16px;font-weight:600;list-style-position:outside}
+details>div{padding:2px 16px 12px}
+details.xl>summary{color:var(--accent)}
+.quiz{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:14px 0}
+.quiz .q{font-weight:600;margin-bottom:8px}
+.quiz .opts{display:grid;gap:6px}
+.quiz .opts button{text-align:left;width:100%}
+.quiz .opts button.right{background:var(--goodbg);border-color:var(--good);color:var(--good);font-weight:600}
+.quiz .opts button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.quiz .fb{margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:20px 0}
+.card{display:flex;flex-direction:column;text-align:left;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;min-height:0;font-size:16px;line-height:1.5}
+.card:hover{border-color:var(--accent);box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 15%,transparent)}
+.card .num{font-size:14px;color:var(--accent);font-weight:700}
+.card .t{font-size:19px;font-weight:700;color:var(--ink)}
+.card .d{color:var(--muted);font-size:15px}
+.card .meta{font-size:13px;color:var(--muted);margin-top:auto;padding-top:6px}
+.steps{margin:6px 0;padding-left:22px}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.pipe span{padding:6px 12px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:15px}
+.pipe b{color:var(--muted)}
+pre.prompt{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:8px 0}
+.warn{color:var(--bad);font-weight:600}.ok{color:var(--good);font-weight:600}
+.seg{position:relative;display:flex;height:34px;border-radius:6px;overflow:hidden;margin:8px 0 28px;border:1px solid var(--line)}
+.seg div{display:flex;align-items:center;justify-content:center;font-size:13px;overflow:hidden;white-space:nowrap;border-right:1px solid var(--paper)}
+.seg .mk{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--bad);border:none}
+.seg .mk span{position:absolute;top:38px;left:-30px;width:64px;text-align:center;font-size:12px;color:var(--bad);font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:56px;padding-top:18px;border-top:1px solid var(--line)}
+.sfig{position:relative;height:420px;max-width:560px}.sfig svg{position:absolute;inset:0;width:100%;height:100%}
+.vin{width:66px;padding:4px 6px;font-size:15px;text-align:right}
+.small{font-size:14px;color:var(--muted)}
+h1[tabindex]:focus{outline:none}
+hr{border:none;border-top:1px solid var(--line);margin:30px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><button id="home" aria-label="Back to all activities">← All activities</button><div class="ttl" id="ttl">NLP Lecture 5 – Activities</div></div></div>
+<main id="app"></main>
+<script>
+{
+const DEF={"bow": ["would you could you in a car", "would you could you with a goat", "car a in you could you would"], "bowVocab": ["would", "you", "could", "in", "a", "car", "with", "goat"], "tfidf": ["the cat sat on the mat", "the dog sat on the log", "the cat chased the dog", "the stocks fell on the market"], "tfidfVocab": ["the", "cat", "dog", "sat", "on", "mat", "log", "chased", "stocks", "fell", "market"], "corpus": "the cat sat on the mat . the dog sat on the log . the cat saw the dog . the dog saw the cat on the mat . the cat sat .", "lmVocab": ["the", "cat", "dog", "sat", "on", "mat", "log", "saw", "."], "lmStart": "the", "lmCur": "the", "lmSent": "the cat sat on the log", "dims": ["royal", "female", "young", "animal", "fruit"], "emb": [["king", 0.95, 0.05, 0.2, 0.05, 0.02], ["queen", 0.93, 0.95, 0.22, 0.04, 0.03], ["man", 0.12, 0.04, 0.25, 0.1, 0.01], ["woman", 0.1, 0.96, 0.27, 0.09, 0.02], ["prince", 0.85, 0.06, 0.82, 0.05, 0.02], ["princess", 0.84, 0.93, 0.85, 0.06, 0.03], ["boy", 0.06, 0.07, 0.9, 0.11, 0.02], ["girl", 0.05, 0.94, 0.88, 0.1, 0.03], ["cat", 0.03, 0.55, 0.3, 0.95, 0.04], ["dog", 0.02, 0.45, 0.32, 0.92, 0.05], ["apple", 0.01, 0.5, 0.12, 0.03, 0.95], ["banana", 0.02, 0.48, 0.1, 0.02, 0.91]], "nnWord": "cat", "abc": ["king", "man", "woman"], "question": "Where will the exam take place?", "qwords": ["where", "exam", "take", "place"], "passages": ["the transformer uses attention to mix information between the tokens of a sentence", "word2vec learns a vector for every word from the words around it", "tf idf gives a low weight to words that appear in every document", "rag retrieves relevant passages and adds them to the prompt of the language model", "the final exam will take place in hall b on monday at nine", "bert is an encoder model trained by predicting masked words"], "tokens": ["mat", "floor", "sofa", "bed", "roof", "chair", "moon", "banana"], "logits": [2, 1, 0.5, 0.3, 0, -0.2, -1, -2], "dec": {"method": "top-p", "T": 1, "k": 3, "p": 0.9, "minp": 0.1}, "meta": [["1 Bag of words", "From a sentence to a vector", "Worked example", "Set / bag of words, bigrams, distances", "10–15 min", "Why do 'would you could you in a car' and its shuffled version look identical to a bag of words?", "—"], ["2 TF-IDF", "TF-IDF weighting", "Worked example", "TF-IDF", "15 min", "Why does 'the' get weight 0, and how does that change document similarity?", "—"], ["3 Bigram LM", "A bigram language model", "Playground", "Next-token prediction, n-grams, pre-training", "15–20 min", "Count word pairs, turn counts into probabilities, generate text (greedy vs sampling), score a sentence.", "https://www.llmsunplugged.org/"], ["4 Word vectors", "Word vectors and analogies", "Playground", "Word embeddings, clusters, directions", "15 min", "Nearest neighbours by cosine similarity; king − man + woman = ?", "https://projector.tensorflow.org/"], ["5 Search & RAG", "Retrieval-Augmented Generation", "Playground", "Embedding use cases, RAG", "15 min", "Rank passages for a question, build the augmented prompt, see keyword search fail on synonyms.", "https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html"], ["6 Attention", "Scaled dot-product attention", "Playground + worked example", "Transformer attention; BERT vs GPT masks", "20 min", "Compute one attention head by hand, then switch between bidirectional and causal masks.", "https://poloclub.github.io/transformer-explainer/"], ["7 Decoding", "How the next token is chosen", "Playground", "Greedy, temperature, top-k, top-p, min-p", "15–20 min", "Change the decoding settings and watch which words survive; draw 20 samples.", "https://poloclub.github.io/transformer-explainer/"], ["8 RLHF & DPO", "Be the human labeler", "Playground + worked example", "SFT → RLHF, reward model, DPO", "20 min", "Vote between answers, turn votes into reward differences, follow the DPO loss during training.", "https://huggingface.co/docs/trl/dpo_trainer"], ["9 Verifiable rewards", "Rewards you can check – and hack", "Playground", "RLVR, DeepSeek-R1, reward hacking", "15 min", "Compare a strict rule-based reward with a naive one; write an output that hacks the naive reward.", "https://www.philschmid.de/mini-deepseek-r1"]]};
+/* ---------------- helpers ---------------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f=(x,d=2)=>Number.isFinite(x)?(Math.abs(x)<0.5*Math.pow(10,-d)?0:x).toFixed(d):"—";
+const words=s=>String(s).toLowerCase().replace(/[^\p{L}\p{N}\s']/gu," ").split(/\s+/).filter(Boolean);
+const lmWords=s=>String(s).toLowerCase().replace(/[!?]/g,".").replace(/\./g," . ").replace(/[^\p{L}\p{N}\s'.]/gu," ").split(/\s+/).filter(Boolean);
+const vocabOf=(base,lists)=>{const all=new Set(lists.flat()),v=base.filter(w=>all.has(w));lists.flat().forEach(w=>{if(!v.includes(w))v.push(w)});return v};
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>Math.sqrt(dot(a,a));
+const cosine=(a,b)=>{const n=norm(a)*norm(b);return n?dot(a,b)/n:NaN};
+const heat=(v,lo=0,hi=1)=>{const t=Math.max(0,Math.min(1,(v-lo)/((hi-lo)||1)));const p=Math.round(t*70);return `style="background:color-mix(in srgb,var(--accent) ${p}%,transparent)${p>45?";color:var(--accent-ink)":""}"`};
+const bars=(items,max)=>`<div class="bars">${items.map(it=>`<span>${it.label}</span><div class="bar"><i class="${it.cls||""}" style="width:${max?Math.max(0,100*it.v/max):0}%"></i></div><span class="n">${it.txt??f(it.v)}</span>`).join("")}</div>`;
+const table=(head,rows,o={})=>`<div class="scroll"><table>${o.cap?`<caption class="cap" style="text-align:left">${o.cap}</caption>`:""}<thead><tr>${head.map((h,i)=>`<th class="${i&&!o.leftAll?"n":""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const tr=cells=>`<tr>${cells.join("")}</tr>`;
+const td=(v,cls="",attr="")=>`<td class="${cls}" ${attr}>${v}</td>`;
+const xl=(html)=>`<details class="xl"><summary>How the Excel sheet does it</summary><div>${html}</div></details>`;
+const discuss=list=>`<h2>Discuss</h2>${list.map(([q,a])=>`<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("")}`;
+/* self-check questions: options placed so the correct one moves around */
+const PAT=[2,0,3,1,2,1,3,0,1,2,0,3];let nq=0;const QZ={};
+function quiz(q,opts,ok,explain){const id="q"+(nq++),p=PAT[(id.slice(1)|0)%PAT.length]%opts.length,others=opts.filter((_,i)=>i!==ok),o=others.slice(0,p).concat([opts[ok]],others.slice(p));
+ QZ[id]={ok:p,explain};
+ return `<div class="quiz" id="${id}"><div class="q">Check yourself: ${q}</div><div class="opts">${o.map((t,i)=>`<button data-quiz="${id}" data-i="${i}">${t}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-quiz]");if(!b)return;const id=b.dataset.quiz,z=QZ[id],box=document.getElementById(id),fb=box.querySelector(".fb"),i=+b.dataset.i;
+ if(box.dataset.done)return;
+ if(i===z.ok){b.classList.add("right");box.dataset.done=1;box.querySelectorAll("button").forEach(x=>x.disabled=x!==b);fb.innerHTML=`<p class="ok">Correct.</p><p>${z.explain}</p>`}
+ else{b.classList.add("wrong");b.disabled=true;fb.innerHTML=`<p class="warn">Not quite – try another option.</p><p><button class="linkish" data-reveal="${id}">Show the answer</button></p>`}});
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-reveal]");if(!b)return;const id=b.dataset.reveal,z=QZ[id],box=document.getElementById(id);box.dataset.done=1;
+ box.querySelectorAll(".opts button").forEach((x,i)=>{x.disabled=true;if(i===z.ok)x.classList.add("right")});box.querySelector(".fb").innerHTML=`<p>${z.explain}</p>`});
+
+/* ---------------- activity list ---------------- */
+const meta=Object.fromEntries(DEF.meta.map(m=>[m[0],m]));
+const ACT=[
+ {id:"bow",sheet:"1 Bag of words",title:"From a sentence to a vector",type:"Worked example",blurb:"Turn sentences into vectors of word counts and measure how far apart they are. Then see what the counts miss: word order."},
+ {id:"tfidf",sheet:"2 TF-IDF",title:"TF-IDF weighting",type:"Worked example",blurb:"Count words, but give less weight to words that appear everywhere. Watch how that changes which documents look alike."},
+ {id:"bigram",sheet:"3 Bigram LM",title:"A bigram language model",type:"Playground",blurb:"Build the simplest language model from word pairs, generate text with it, and score how likely a sentence is."},
+ {id:"vectors",sheet:"4 Word vectors",title:"Word vectors and analogies",type:"Playground",blurb:"Words as points in space: find nearest neighbours and solve king − man + woman = ?"},
+ {id:"rag",sheet:"5 Search & RAG",title:"Search and Retrieval-Augmented Generation",type:"Playground",blurb:"Rank passages for a question, build the prompt an LLM would receive, and see keyword search fail on synonyms."},
+ {id:"decoding",sheet:"7 Decoding",title:"How the next token is chosen",type:"Playground",blurb:"Greedy, temperature, top-k, top-p and min-p: change the settings and watch which words can still be picked."}];
+ACT.forEach((a,i)=>{a.num=i+1;const m=meta[a.sheet]||[];a.topic=m[3]||"";a.time=m[4]||"";a.link=(m[6]&&m[6]!=="—")?m[6]:""});
+
+/* ---------------- router ---------------- */
+const app=document.getElementById("app"),ttl=document.getElementById("ttl");
+document.getElementById("home").addEventListener("click",()=>{location.hash="#/"});
+function route(){const id=(location.hash.match(/^#\/(\w+)/)||[])[1];const a=ACT.find(x=>x.id===id);nq=0;
+ if(!a){ttl.textContent="NLP Lecture 5 – Activities";document.getElementById("home").hidden=true;renderHome()}
+ else{ttl.textContent=`Activity ${a.num} · ${a.title}`;document.getElementById("home").hidden=false;R[a.id](a)}
+ window.scrollTo({top:0,behavior:"auto"});const h=app.querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+window.addEventListener("hashchange",route);
+const go=id=>{location.hash="#/"+(id||"")};
+app.addEventListener("click",e=>{const c=e.target.closest("[data-go]");if(c)go(c.dataset.go)});
+const head=a=>`<p><span class="tag ${a.type==="Playground"?"pg":""}">${a.type}</span><span class="tag">${esc(a.time)}</span><span class="tag">Excel sheet “${esc(a.sheet)}”</span></p><h1>${a.num}. ${a.title}</h1>`;
+const legend=`<p class="legend"><span class="swatch"></span>Yellow fields are inputs – change them and every table below updates at once, just like the yellow cells in Excel.</p>`;
+const foot=a=>{const p=ACT[a.num-2],n=ACT[a.num];return `${a.link?`<p class="small">Browser companion for this topic: <a href="${a.link}" target="_blank" rel="noopener">${esc(a.link.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a></p>`:""}<div class="foot">${p?`<button data-go="${p.id}">← ${p.num}. ${p.title}</button>`:"<span></span>"}<button data-go="">All activities</button>${n?`<button data-go="${n.id}">${n.num}. ${n.title} →</button>`:"<span></span>"}</div>`};
+
+function renderHome(){
+ app.innerHTML=`<h1>NLP Lecture 5 – interactive activities</h1>
+ <p class="lead">Six short activities on how computers represent text and how language models produce it. Each one explains the idea, lets you change the inputs, and shows every computation step by step.</p>
+ <div class="cards">${ACT.map(a=>`<button class="card" data-go="${a.id}"><span class="num">Activity ${a.num} · ${a.type}</span><span class="t">${a.title}</span><span class="d">${a.blurb}</span><span class="meta">${esc(a.topic)} · ${esc(a.time)}</span></button>`).join("")}</div>
+ <h2>How to use these pages</h2>
+ <ul class="steps"><li><b>Pick an activity</b> above. You can return here at any time with “← All activities” at the top.</li>
+ <li>Every activity has the same shape: <b>the idea</b> in a few sentences, then <b>steps</b> with live tables, <b>“Try this”</b> suggestions, short <b>“Check yourself”</b> questions, and <b>discussion questions</b> with a suggested answer.</li>
+ <li><b>Yellow fields are inputs.</b> Everything else is computed from them, instantly.</li>
+ <li><b>Worked examples</b> walk through a task solved step by step; <b>playgrounds</b> invite you to change things and see what happens.</li>
+ <li>Each activity matches one sheet of the Excel file <i>NLP_Lecture5_activities_basic.xlsx</i>. The “How the Excel sheet does it” boxes explain the formulas, assuming only basic Excel.</li></ul>
+ <h2>A suggested order</h2>
+ <p><b>Part A – representing text:</b> 1 → 2 → 4 → 5. From word counts, to weighted counts, to learned vectors, to using vectors for search.</p>
+ <p><b>Part B – generating text:</b> 3 → 6. A language model predicts the next word; decoding decides which word is actually written.</p>`}
+
+/* ================= 1. BAG OF WORDS ================= */
+const R={};
+R.bow=a=>{const st={docs:DEF.bow.slice()};
+ app.innerHTML=`${head(a)}
+ <p class="lead">A computer cannot compare sentences directly – it compares numbers. The simplest way to turn a sentence into numbers is to count its words.</p>
+ <h2>The idea</h2>
+ <p>Make a list of all the words that appear in the documents: the <b>vocabulary</b>. Then describe each document by one number per vocabulary word:</p>
+ <ul class="steps"><li><b>Set of words</b>: 1 if the word occurs, 0 if not.</li><li><b>Bag of words</b>: how many times the word occurs.</li></ul>
+ <p>Each document becomes a <b>vector</b> – a row of numbers – and we can measure how far apart two vectors are. The question in this activity: does the bag of words notice when the same words come in a different order?</p>
+ <h2>Step 1 – the documents</h2>${legend}
+ <div class="panel">${[0,1,2].map(i=>`<label class="f"><span>D${i+1}</span><input type="text" data-doc="${i}" value="${esc(st.docs[i])}" aria-label="Document ${i+1}"></label>`).join("")}<div class="row" style="margin-top:8px"><button id="bw-reset">Reset to the example</button></div></div>
+ <p>D1 is the sentence from the slide (“Would you, could you, in a car?”) in lower case without punctuation. D2 changes two words. D3 is D1 shuffled.</p>
+ <div id="bw-tok"></div>
+ <h2>Step 2 – vocabulary and the two counting representations</h2>
+ <p>The columns are the vocabulary, the rows are the documents.</p>
+ <div id="bw-vec"></div>
+ <h2>Step 3 – how far apart are the documents?</h2>
+ <p><b>Euclidean distance</b> is the straight-line distance between two vectors: √Σ(xᵢ − yᵢ)². 0 means identical. <b>Cosine similarity</b> looks only at the direction: x·y / (‖x‖‖y‖). 1 means the same direction, 0 means nothing in common.</p>
+ <div id="bw-dist"></div>
+ <div id="bw-work"></div>
+ ${quiz("D1 and D3 have Euclidean distance 0. Why?",["They contain exactly the same words the same number of times; the bag of words ignores order","They are the same sentence","Euclidean distance ignores the word 'you'","Because the documents are short"],0,"A bag of words keeps only <i>which</i> words occur and <i>how often</i>. D3 is D1 shuffled, so both rows of counts are identical and the distance is 0 – for this representation they are the same document.")}
+ <h2>Step 4 – a bag of bigrams keeps some word order</h2>
+ <p>A <b>bigram</b> is a pair of neighbouring words. Counting bigrams instead of single words keeps a little of the order: “you could” and “could you” are different bigrams.</p>
+ <div id="bw-bi"></div>
+ <div class="try"><b>Try this</b><ul><li>Change D3 to <i>would you could you in a car car</i>. Now the set of words is still identical to D1, but the bag of words is not.</li><li>Type a sentence with the same words in a new order and check the bigram count.</li><li>Replace <i>car</i> with <i>automobile</i> in D2. The meaning stays almost the same – what happens to the distance?</li></ul></div>
+ ${quiz("With a vocabulary of 10,000 words, how many different bigrams are possible?",["100 million (10,000 × 10,000)","20,000","10,000","5,000"],0,"Any word can be followed by any word, so there are 10,000 × 10,000 = 100,000,000 possible pairs. That is why bigram vocabularies grow so fast and the vectors become huge and mostly zeros.")}
+ ${discuss([["Which representation would you use to detect copied text?","Bigrams (or longer n-grams). Copied text shares long runs of words in the same order; a bag of words would also match a text that merely uses the same vocabulary."],["Why does the vocabulary of bigrams grow so fast?","The number of possible pairs is the square of the word vocabulary, and real text uses a large share of them. Most pairs occur only once, so the vectors are very sparse."],["What do all counting representations miss about meaning?","Words are compared only by spelling. 'car' and 'automobile' are as different as 'car' and 'banana'. Learned word vectors (activity 4) fix this by placing similar words close together."]])}
+ ${xl(`<p><b>Set of words</b>: <span class="formula">=(COUNTIF($B$11:$I$11,B$16)&gt;0)*1</span>. COUNTIF counts how often the vocabulary word in B16 appears in the document's row; “&gt;0” turns the count into TRUE/FALSE and “*1” turns that into 1/0.</p>
+ <p><b>Bag of words</b>: the same COUNTIF without the “&gt;0”.</p>
+ <p><b>Euclidean distance</b>: <span class="formula">=SQRT(SUMXMY2(row1,row2))</span>. SUMXMY2 adds up the squared differences (x − y)², SQRT takes the square root.</p>
+ <p><b>Cosine</b>: <span class="formula">=SUMPRODUCT(r1,r2)/SQRT(SUMSQ(r1)*SUMSQ(r2))</span>. SUMPRODUCT multiplies the two rows cell by cell and adds (the dot product), SUMSQ adds the squares.</p>
+ <p><b>Bigrams</b>: <span class="formula">=IF(OR(B11="",C11=""),"",B11&amp;" "&amp;C11)</span> joins two neighbouring tokens with &amp;; the IF leaves the cell empty at the end of a sentence. The shared count uses COUNTIF on D1's bigrams inside SUMPRODUCT.</p>
+ <p>The $ signs keep a reference fixed when the formula is copied: $B$11:$I$11 always means D1's tokens, B$16 keeps row 16 (the vocabulary).</p>`)}
+ ${foot(a)}`;
+ const upd=()=>{const T=st.docs.map(words),V=vocabOf(DEF.bowVocab,T),bag=T.map(t=>V.map(w=>t.filter(x=>x===w).length)),set=bag.map(r=>r.map(c=>c>0?1:0));
+  document.getElementById("bw-tok").innerHTML=`<p class="cap">Split into tokens (lower case, punctuation removed):</p>`+T.map((t,i)=>`<div class="row"><b style="min-width:34px">D${i+1}</b><div class="chips">${t.map(w=>`<span class="chip">${esc(w)}</span>`).join("")||'<span class="small">(empty)</span>'}</div></div>`).join("");
+  const mt=(M,cap,hl)=>table(["",...V.map(esc)],M.map((r,i)=>tr([td("D"+(i+1),"hl"),...r.map(c=>td(c,"n"+(hl&&c>1?" hl":""),c>0?heat(c,0,2):""))])),{cap});
+  document.getElementById("bw-vec").innerHTML=`<p><b>Vocabulary:</b> ${V.length} distinct words.</p>`+mt(set,"Set of words (1 = the word occurs)")+mt(bag,"Bag of words (how many times)",1)+(bag.some(r=>r.some(c=>c>1))?`<div class="note">A bold number is a word that occurs more than once (“you” twice in the example). The bag of words keeps that count; the set of words does not.</div>`:"");
+  const E=bag.map(x=>bag.map(y=>Math.sqrt(x.reduce((s,v,i)=>s+(v-y[i])**2,0)))),C=bag.map(x=>bag.map(y=>cosine(x,y)));
+  const dm=(M,cap,lo,hi)=>table(["","D1","D2","D3"],M.map((r,i)=>tr([td("D"+(i+1),"hl"),...r.map(v=>td(f(v,3),"n",heat(v,lo,hi)))])),{cap});
+  const emax=Math.max(1,...E.flat());
+  document.getElementById("bw-dist").innerHTML=`<div class="grid2"><div>${dm(E,"Euclidean distance (0 = identical)",emax,0)}</div><div>${dm(C,"Cosine similarity (1 = same direction)",0,1)}</div></div>`+
+   (E[0][2]<1e-9&&T[0].join(" ")!==T[2].join(" ")?`<div class="note"><b>D1 and D3 have distance 0 and cosine 1.</b> For a bag of words they are the <i>same</i> document – the word order is lost.</div>`:"");
+  const diffs=V.map((w,i)=>[w,bag[0][i],bag[1][i]]).filter(r=>r[1]!==r[2]);
+  document.getElementById("bw-work").innerHTML=`<h3>Worked example: the distance between D1 and D2</h3><p>Only the words whose counts differ contribute:</p>`+
+   (diffs.length?table(["word","D1","D2","(D1 − D2)²"],diffs.map(([w,x,y])=>tr([td(esc(w)),td(x,"n"),td(y,"n"),td((x-y)**2,"n")]))):"<p>(no differences)</p>")+
+   `<p>Sum = ${diffs.reduce((s,r)=>s+(r[1]-r[2])**2,0)}, so the distance is √${diffs.reduce((s,r)=>s+(r[1]-r[2])**2,0)} = <b>${f(E[0][1],3)}</b>. The cosine is D1·D2 / (‖D1‖‖D2‖) = ${dot(bag[0],bag[1])} / (${f(norm(bag[0]),3)} × ${f(norm(bag[1]),3)}) = <b>${f(C[0][1],3)}</b>.</p>`;
+  const B=T.map(t=>t.slice(0,-1).map((w,i)=>w+" "+t[i+1])),shared=B.map(b=>b.filter(x=>B[0].includes(x)).length);
+  document.getElementById("bw-bi").innerHTML=B.map((b,i)=>`<div style="margin:8px 0"><div class="row"><b style="min-width:34px">D${i+1}</b><span class="small">${b.length} bigrams · <b>${shared[i]}</b> shared with D1</span></div><div class="chips">${b.map(x=>`<span class="chip ${i&&B[0].includes(x)?"match":""}">${esc(x)}</span>`).join("")}</div></div>`).join("")+
+   `<p class="legend">Green = a bigram that also occurs in D1.</p><div class="note">D3 has the same words as D1 but shares only ${shared[2]} of its ${B[2].length} bigrams: the bigrams “see” the order that the bag of words threw away.</div>`};
+ app.querySelectorAll("[data-doc]").forEach(inp=>inp.addEventListener("input",()=>{st.docs[+inp.dataset.doc]=inp.value;upd()}));
+ document.getElementById("bw-reset").addEventListener("click",()=>{st.docs=DEF.bow.slice();app.querySelectorAll("[data-doc]").forEach((inp,i)=>inp.value=st.docs[i]);upd()});
+ upd()};
+
+/* ================= 2. TF-IDF ================= */
+R.tfidf=a=>{const st={docs:DEF.tfidf.slice(),doc:0,word:"mat"};
+ app.innerHTML=`${head(a)}
+ <p class="lead">In a bag of words, “the” counts as much as “cat”. But “the” is in almost every document, so it tells us nothing about what a document is about. TF-IDF fixes this.</p>
+ <h2>The idea</h2>
+ <p>Each word in each document gets a weight made of two parts:</p>
+ <ul class="steps"><li><b>TF</b> (term frequency) = count ÷ document length. How much of <i>this</i> document is the word?</li>
+ <li><b>IDF</b> (inverse document frequency) = ln(N ÷ DF), where N is the number of documents and DF the number of documents that contain the word. How <i>rare</i> is the word across the collection?</li></ul>
+ <p><b>TF-IDF = TF × IDF.</b> A word scores high when it is frequent in this document but rare elsewhere. A word that is in every document gets IDF = ln(N/N) = ln 1 = 0, whatever its count.</p>
+ <h2>Step 1 – the documents</h2>${legend}
+ <div class="panel">${[0,1,2,3].map(i=>`<label class="f"><span>D${i+1}</span><input type="text" data-doc="${i}" value="${esc(st.docs[i])}" aria-label="Document ${i+1}"></label>`).join("")}<div class="row" style="margin-top:8px"><button id="tf-reset">Reset to the example</button></div></div>
+ <h2>Step 2 – counts and term frequency</h2><div id="tf-tf"></div>
+ <h2>Step 3 – document frequency and IDF</h2><div id="tf-idf"></div>
+ <h2>Step 4 – TF-IDF = TF × IDF</h2><div id="tf-w"></div>
+ <h3>Explain one number</h3>
+ <div class="panel"><div class="row"><label>Document <select id="tf-d">${[0,1,2,3].map(i=>`<option value="${i}">D${i+1}</option>`).join("")}</select></label><label>word <select id="tf-word"></select></label></div><div id="tf-one"></div></div>
+ ${quiz("A word appears in 3 of the 4 documents. What is its IDF?",["ln(4/3) ≈ 0.288","ln(3/4) ≈ −0.288","3/4 = 0.75","ln 3 ≈ 1.099"],0,"IDF = ln(N / DF) = ln(4/3) ≈ 0.288 – that is the IDF of “on” in the example. Common words get a small weight, a word in every document gets 0.")}
+ <h2>Step 5 – which documents look alike?</h2>
+ <p>Cosine similarity between the documents, first with raw counts, then with TF-IDF weights. Darker = more similar.</p>
+ <div id="tf-cos"></div>
+ <h3>The weights of one document</h3><div class="row"><label>Document <select id="tf-bd">${[0,1,2,3].map(i=>`<option value="${i}">D${i+1}</option>`).join("")}</select></label></div><div id="tf-bars"></div>
+ <div class="try"><b>Try this</b><ul><li>Add “the” to the end of D4. Does any TF-IDF value change for “the”?</li><li>Change D4 to <i>the cat sat on the market</i>. Which similarities jump?</li><li>Remove “the” from one document. Now “the” is no longer in every document – what happens to its IDF?</li></ul></div>
+ ${quiz("Which word of D1 has the highest TF-IDF in the example?",["mat","the","cat","on"],0,"“mat” occurs once in D1 (TF = 1/6) and in no other document (IDF = ln 4 ≈ 1.386), so its TF-IDF is 0.231 – the largest in D1. “the” has the largest count but IDF 0.")}
+ ${discuss([["Why is “mat” the most important word of D1?","It is the only word of D1 that appears in no other document, so it is what distinguishes D1. “cat” and “sat” are shared with one other document, “on” with two, “the” with all."],["What would happen to IDF with a million documents?","IDF grows like ln(N/DF), so rare words get large weights (ln 10⁶ ≈ 13.8 for a word in one document), while words found in most documents get weights close to 0. The logarithm keeps the range manageable."],["What does TF-IDF still not capture?","Like the bag of words, it ignores order and treats synonyms (cat / kitten) as unrelated words."]])}
+ ${xl(`<p><b>Length</b>: <span class="formula">=COUNTA(B11:H11)</span> counts the non-empty token cells.</p>
+ <p><b>Count</b>: <span class="formula">=COUNTIF($B$11:$H$11,B$17)</span> – how often the vocabulary word occurs in the document. <b>TF</b>: <span class="formula">=B18/$I$11</span>, the count divided by the length.</p>
+ <p><b>DF</b>: <span class="formula">=COUNTIF(B18:B21,"&gt;0")</span> counts the documents with a count above 0. <b>IDF</b>: <span class="formula">=LN($B$31/B32)</span>, LN is the natural logarithm.</p>
+ <p><b>TF-IDF</b>: <span class="formula">=B24*B$33</span>. The $ before 33 keeps the IDF row fixed when the formula is copied down to the other documents.</p>
+ <p><b>Cosine</b>: <span class="formula">=SUMPRODUCT(r1,r2)/SQRT(SUMSQ(r1)*SUMSQ(r2))</span>, once on the count rows and once on the TF-IDF rows.</p>`)}
+ ${foot(a)}`;
+ const upd=()=>{const T=st.docs.map(words),V=vocabOf(DEF.tfidfVocab,T),N=T.length,L=T.map(t=>t.length);
+  const cnt=T.map(t=>V.map(w=>t.filter(x=>x===w).length)),tf=cnt.map((r,i)=>r.map(c=>L[i]?c/L[i]:0)),df=V.map((_,j)=>cnt.filter(r=>r[j]>0).length),idf=df.map(d=>d?Math.log(N/d):0),w=tf.map(r=>r.map((x,j)=>x*idf[j]));
+  const H=["",...V.map(esc)];
+  document.getElementById("tf-tf").innerHTML=table(["",...V.map(esc),"length"],cnt.map((r,i)=>tr([td("D"+(i+1),"hl"),...r.map(c=>td(c,"n",c?heat(c,0,2):"")),td(L[i],"n dim")])),{cap:"Counts"})+
+   table(H,tf.map((r,i)=>tr([td("D"+(i+1),"hl"),...r.map(x=>td(f(x,3),"n",x?heat(x,0,0.5):""))])),{cap:"TF = count / length"})+`<p>Note that “the” has the largest TF in every document.</p>`;
+  document.getElementById("tf-idf").innerHTML=table(H,[tr([td("DF","hl"),...df.map(d=>td(d,"n"))]),tr([td("IDF = ln(N/DF)","hl"),...idf.map(x=>td(f(x,3),"n",heat(x,0,Math.log(N))))])],{cap:`N = ${N} documents`})+
+   (df.some(d=>d===N)?`<div class="note">${V.filter((_,j)=>df[j]===N).map(x=>"“"+esc(x)+"”").join(", ")} ${df.filter(d=>d===N).length>1?"are":"is"} in all ${N} documents → IDF = ln(${N}/${N}) = 0. It carries no information for telling documents apart.</div>`:"");
+  const wm=Math.max(1e-9,...w.flat());
+  document.getElementById("tf-w").innerHTML=table(H,w.map((r,i)=>tr([td("D"+(i+1),"hl"),...r.map(x=>td(f(x,3),"n",x?heat(x,0,wm):""))])),{cap:"TF-IDF"});
+  const sel=document.getElementById("tf-word"),keep=st.word;sel.innerHTML=V.map(x=>`<option ${x===keep?"selected":""}>${esc(x)}</option>`).join("");if(!V.includes(keep)){st.word=V[0];}
+  const one=()=>{const i=st.doc,j=V.indexOf(st.word);if(j<0)return;document.getElementById("tf-one").innerHTML=`<p>In D${i+1}, “${esc(st.word)}” occurs <b>${cnt[i][j]}</b> time${cnt[i][j]===1?"":"s"} out of ${L[i]} words → TF = ${cnt[i][j]}/${L[i]} = <b>${f(tf[i][j],3)}</b>.<br>It occurs in <b>${df[j]}</b> of the ${N} documents → IDF = ln(${N}/${df[j]}) = <b>${f(idf[j],3)}</b>.<br>TF-IDF = ${f(tf[i][j],3)} × ${f(idf[j],3)} = <b>${f(w[i][j],3)}</b>.</p>`};
+  st.one=one;one();
+  const cm=M=>table(["","D1","D2","D3","D4"].slice(0,N+1),M.map((r,i)=>tr([td("D"+(i+1),"hl"),...r.map(v=>td(f(v,2),"n",heat(v,0,1)))])));
+  const C1=cnt.map(x=>cnt.map(y=>cosine(x,y))),C2=w.map(x=>w.map(y=>cosine(x,y)));
+  document.getElementById("tf-cos").innerHTML=`<div class="grid2"><div><p class="cap">with raw counts</p>${cm(C1)}</div><div><p class="cap">with TF-IDF</p>${cm(C2)}</div></div>`+
+   `<div class="note">D1 vs D4 (cats vs the stock market): <b>${f(C1[0][3])}</b> with raw counts – only because they share “the” and “on” – but <b>${f(C2[0][3])}</b> with TF-IDF. D1 vs D3 (both about the cat): ${f(C1[0][2])} → ${f(C2[0][2])}.</div>`;
+  const bd=+document.getElementById("tf-bd").value,items=V.map((x,j)=>({label:esc(x),v:w[bd][j],txt:f(w[bd][j],3)})).filter((_,j)=>cnt[bd][j]>0).sort((p,q)=>q.v-p.v);
+  document.getElementById("tf-bars").innerHTML=bars(items,wm)+`<p class="small">Only the words that occur in D${bd+1}. A word with TF-IDF 0 has an empty bar.</p>`};
+ app.querySelectorAll("[data-doc]").forEach(inp=>inp.addEventListener("input",()=>{st.docs[+inp.dataset.doc]=inp.value;upd()}));
+ document.getElementById("tf-reset").addEventListener("click",()=>{st.docs=DEF.tfidf.slice();app.querySelectorAll("[data-doc]").forEach((inp,i)=>inp.value=st.docs[i]);upd()});
+ document.getElementById("tf-d").addEventListener("change",e=>{st.doc=+e.target.value;st.one()});
+ document.getElementById("tf-word").addEventListener("change",e=>{st.word=e.target.value;st.one()});
+ document.getElementById("tf-bd").addEventListener("change",upd);
+ upd()};
+
+/* ================= 3. BIGRAM LM ================= */
+R.bigram=a=>{const st={corpus:DEF.corpus,start:DEF.lmStart,cur:DEF.lmCur,sent:DEF.lmSent,seed:0,rand:[]};
+ app.innerHTML=`${head(a)}
+ <p class="lead">A language model answers one question: <i>given the text so far, how likely is each possible next word?</i> Large language models do this with a neural network and thousands of words of context. Here we do it with a table of counts and only one word of context.</p>
+ <h2>The idea</h2>
+ <p>A <b>bigram model</b> looks only at the current word. From a training text it counts how often each word is followed by each other word, and turns the counts into probabilities:</p>
+ <p style="text-align:center"><span class="formula">P(next | current) = count(current → next) ÷ count(current → anything)</span></p>
+ <p>That table <i>is</i> the model. Training = counting. This is the same self-supervised task LLMs are pre-trained on – predict the next token – with no human labels needed.</p>
+ <h2>Step 1 – the training text</h2>${legend}
+ <div class="panel"><label for="lm-c"><b>Corpus</b> (words separated by spaces; “.” is a word too)</label><textarea id="lm-c" rows="3">${esc(st.corpus)}</textarea><div class="row" style="margin-top:8px"><button id="lm-reset">Reset to the example</button></div></div>
+ <div id="lm-pairs"></div>
+ <h2>Step 2 – count the pairs</h2><p>Row = current word, column = next word. Each cell counts how often the pair occurs in the corpus.</p><div id="lm-cnt"></div>
+ <h2>Step 3 – turn counts into probabilities</h2><p>Divide every count by its row total. Each row now adds up to 1: it is a probability distribution over the next word.</p><div id="lm-p"></div>
+ ${quiz("In the example, what is P(cat | the)?",["0.4 – 4 of the 10 words after “the” are “cat”","0.25","1, because “the cat” is a common phrase","0.1"],0,"“the” is followed 10 times in the corpus, 4 of them by “cat”, so P(cat | the) = 4/10 = 0.4.")}
+ <h2>Step 4 – what does the model predict?</h2>
+ <div class="panel"><label>After the word <select id="lm-cur"></select></label><div id="lm-pred"></div></div>
+ <h2>Step 5 – generate text</h2>
+ <p>Start from a word and repeatedly choose a next word. Two ways to choose:</p>
+ <ul class="steps"><li><b>Greedy</b>: always take the most likely next word.</li><li><b>Sampling</b>: draw the next word at random, with the model's probabilities.</li></ul>
+ <div class="panel"><div class="row"><label>Start word <select id="lm-start"></select></label><button class="primary" id="lm-sample">Sample again</button></div><div id="lm-gen"></div></div>
+ <details><summary>How is one word drawn at random?</summary><div id="lm-how"></div></details>
+ <h2>Step 6 – how likely is a sentence?</h2>
+ <p>The probability of a sentence is the product of the probabilities of its pairs. <b>Perplexity</b> = P<sup>−1/n</sup> (n = number of pairs) turns it into an “average number of choices per word”: lower means the model is less surprised.</p>
+ <div class="panel"><label class="f"><span>Sentence</span><input type="text" id="lm-s" value="${esc(st.sent)}" aria-label="Sentence to score"></label><div id="lm-score"></div></div>
+ <div class="try"><b>Try this</b><ul><li>Score <i>the cat sat on the dog</i>, then <i>the mat sat</i>. Why is the second one impossible for the model?</li><li>Add <i>the cat sat on the sofa .</i> to the corpus. What changes in the row of “the”?</li><li>Generate with start word “.”: greedy text gets stuck in a loop. Why?</li></ul></div>
+ ${quiz("Why does greedy text get stuck in a loop?",["With one word of context, the same word always leads to the same most likely next word","Because the corpus is too long","Because sampling is switched off by mistake","Because the probabilities do not add up to 1"],0,"Greedy decoding is deterministic: from “the” it always picks “cat”, from “cat” always “sat”, and so on. As soon as a word repeats, the whole sequence repeats. Sampling breaks the loop by sometimes taking a less likely word.")}
+ ${discuss([["Why does “the mat sat” get probability 0, and what is smoothing?","The pair (mat → sat) never occurs in the corpus, so its count and probability are 0, and one unseen pair makes the whole product 0. Smoothing gives every pair a small probability, e.g. by adding 1 to every count before dividing (Laplace smoothing)."],["What would a trigram model need?","Counts of word triples: P(next | two previous words). Better predictions, but the table grows like V³ and most triples are never seen – the data-sparsity problem that neural language models solve by sharing information between similar contexts."],["How is this related to a large language model?","Both are trained on the same task – predict the next token from raw text – and both generate by repeatedly choosing a next token. An LLM replaces the count table by a transformer that looks at thousands of previous tokens and generalises to contexts it has never seen."]])}
+ ${xl(`<p><b>Pairs</b>: column C is <span class="formula">=B14</span> – the word in the next row. The last word wraps around to the first, so every word has a next word (the page does the same).</p>
+ <p><b>Counts</b>: <span class="formula">=COUNTIFS($B$13:$B$45,$E13,$C$13:$C$45,F$12)</span> counts the rows where the word is the row's word AND the next word is the column's word. <b>Row total</b>: SUM of the row.</p>
+ <p><b>Probabilities</b>: <span class="formula">=F13/$O13</span> – count ÷ row total.</p>
+ <p><b>Sampling</b>: a helper table holds, for every word, the cumulative probability <i>before</i> each next word. <span class="formula">=INDEX(words,MATCH(RAND(),cumulative row,1))</span> finds the interval that contains the random number (MATCH with 1 = “largest value ≤ the number”). Press F9 to draw again.</p>
+ <p><b>Greedy</b>: <span class="formula">MATCH(MAX(row),row,0)</span> finds the position of the largest probability, INDEX returns its word.</p>
+ <p><b>Sentence</b>: INDEX(probability table, MATCH(word), MATCH(next word)) looks up each pair; PRODUCT multiplies them; <span class="formula">=IFERROR(P^(-1/5),"∞ …")</span> gives the perplexity, or a message when P = 0.</p>`)}
+ ${foot(a)}`;
+ let M;
+ const build=()=>{const t=lmWords(st.corpus),V=vocabOf(DEF.lmVocab,[t]),n=V.length,idx=Object.fromEntries(V.map((w,i)=>[w,i]));
+  const C=V.map(()=>Array(n).fill(0));t.forEach((w,i)=>{const nx=t[(i+1)%t.length];C[idx[w]][idx[nx]]++});
+  const tot=C.map(r=>r.reduce((s,x)=>s+x,0)),P=C.map((r,i)=>r.map(x=>tot[i]?x/tot[i]:0));M={t,V,idx,C,tot,P}};
+ const greedyNext=w=>{const r=M.P[M.idx[w]];let b=0;r.forEach((x,i)=>{if(x>r[b])b=i});return M.V[b]};
+ const sampleNext=(w,u)=>{const r=M.P[M.idx[w]];let c=0;for(let i=0;i<r.length;i++){c+=r[i];if(u<c)return M.V[i]}return M.V[r.length-1]};
+ const fill=(id,val)=>{const s=document.getElementById(id);s.innerHTML=M.V.map(w=>`<option ${w===val?"selected":""}>${esc(w)}</option>`).join("")};
+ const updModel=()=>{build();const {t,V,C,tot,P}=M;
+  document.getElementById("lm-pairs").innerHTML=t.length<2?`<p class="warn">The corpus needs at least two words.</p>`:`<p>${t.length} words, so ${t.length} (current → next) pairs, e.g.</p><div class="chips">${t.slice(0,12).map((w,i)=>`<span class="chip">${esc(w)} → ${esc(t[(i+1)%t.length])}</span>`).join("")}<span class="chip">…</span></div><p class="small">The last word wraps around to the first, so every word has a next word.</p>`;
+  const H=["current ↓  next →",...V.map(esc)],cm=Math.max(1,...C.flat());
+  document.getElementById("lm-cnt").innerHTML=table([...H,"total"],C.map((r,i)=>tr([td(esc(V[i]),"hl"),...r.map(x=>td(x||"·","n"+(x?"":" dim"),x?heat(x,0,cm):"")),td(tot[i],"n hl")])));
+  document.getElementById("lm-p").innerHTML=table([...H,"sum"],P.map((r,i)=>tr([td(esc(V[i]),"hl"),...r.map(x=>td(x?f(x,2):"·","n"+(x?"":" dim"),x?heat(x,0,1):"")),td(f(r.reduce((s,x)=>s+x,0),2),"n dim")])));
+  if(!V.includes(st.cur))st.cur=V[0];if(!V.includes(st.start))st.start=V[0];
+  fill("lm-cur",st.cur);fill("lm-start",st.start);pred();gen();score()};
+ const pred=()=>{const r=M.P[M.idx[st.cur]],items=M.V.map((w,i)=>({label:esc(w),v:r[i]})).sort((p,q)=>q.v-p.v);
+  document.getElementById("lm-pred").innerHTML=bars(items,1)+`<p class="small">These are the numbers in the row “${esc(st.cur)}” of the probability table.</p>`};
+ const gen=()=>{const steps=14;if(st.rand.length!==steps)st.rand=Array.from({length:steps},()=>Math.random());
+  const s=[st.start],g=[st.start],gp=[];for(let i=0;i<steps;i++){s.push(sampleNext(s[i],st.rand[i]));const nx=greedyNext(g[i]);gp.push(M.P[M.idx[g[i]]][M.idx[nx]]);g.push(nx)}
+  document.getElementById("lm-gen").innerHTML=`<p><b>Sampled:</b> ${s.map(esc).join(" ")}</p><p><b>Greedy:</b> ${g.map(esc).join(" ")}</p><div class="note">Greedy text quickly gets stuck in a loop; sampled text is more varied – and sometimes odd. Press “Sample again” for a new draw; the greedy text never changes.</div>`;
+  const r=M.P[M.idx[st.start]];let c=0;const segs=M.V.map((w,i)=>{const o={w,a:c,p:r[i]};c+=r[i];return o}).filter(o=>o.p>0);const u=st.rand[0];
+  document.getElementById("lm-how").innerHTML=`<p>Line up the probabilities of the next words after “${esc(st.start)}” on a stick of length 1, then draw a random number between 0 and 1. The word whose piece contains the number is chosen – so a word with probability 0.4 is chosen 40% of the time.</p>
+   <div class="seg">${segs.map((o,i)=>`<div style="width:${o.p*100}%;background:color-mix(in srgb,var(--accent) ${i%2?25:50}%,transparent)">${esc(o.w)} ${f(o.p,2)}</div>`).join("")}<div class="mk" style="left:${u*100}%"><span>u = ${f(u,2)}</span></div></div>
+   <p>In the last sample the first random number was <b>${f(u,3)}</b>, so the word after “${esc(st.start)}” was <b>${esc(s[1])}</b>.</p>`};
+ const score=()=>{const w=lmWords(st.sent);if(w.length<2){document.getElementById("lm-score").innerHTML=`<p class="small">Type at least two words.</p>`;return}
+  const rows=[];let P=1;for(let i=1;i<w.length;i++){const a=M.idx[w[i-1]],b=M.idx[w[i]];const p=(a===undefined||b===undefined)?0:M.P[a][b];P*=p;rows.push(tr([td(esc(w[i-1])+" → "+esc(w[i])),td(f(p,3),"n"+(p?"":" hl"),p?"":`style="color:var(--bad)"`),td(a===undefined||b===undefined?"word not in the corpus":(p?"":"unseen pair"),"dim")]))}
+  const n=w.length-1;
+  document.getElementById("lm-score").innerHTML=table(["pair","P(next | current)",""],rows,{leftAll:0})+`<p>P(sentence) = ${rows.length>1?"product of the "+n+" pair probabilities":"the pair probability"} = <b>${P?P.toPrecision(3):"0"}</b>.<br>Perplexity = P<sup>−1/${n}</sup> = <b>${P?f(Math.pow(P,-1/n),2):"∞ (an unseen pair!)"}</b>.</p>`+(P?"":`<div class="note">One pair never appears in the corpus, so its probability is 0 and so is the whole sentence. This is why real n-gram models use <b>smoothing</b>.</div>`)};
+ document.getElementById("lm-c").addEventListener("input",e=>{st.corpus=e.target.value;updModel()});
+ document.getElementById("lm-reset").addEventListener("click",()=>{st.corpus=DEF.corpus;document.getElementById("lm-c").value=st.corpus;updModel()});
+ document.getElementById("lm-cur").addEventListener("change",e=>{st.cur=e.target.value;pred()});
+ document.getElementById("lm-start").addEventListener("change",e=>{st.start=e.target.value;gen()});
+ document.getElementById("lm-sample").addEventListener("click",()=>{st.rand=[];gen()});
+ document.getElementById("lm-s").addEventListener("input",e=>{st.sent=e.target.value;score()});
+ updModel()};
+
+/* ================= 4. WORD VECTORS ================= */
+R.vectors=a=>{const st={E:DEF.emb.map(r=>r.slice()),nn:DEF.nnWord,abc:DEF.abc.slice(),x:1,y:0,edit:false};const D=DEF.dims;
+ const W=()=>st.E.map(r=>r[0]),vec=w=>st.E.find(r=>r[0]===w).slice(1);
+ app.innerHTML=`${head(a)}
+ <p class="lead">Counting words treats “cat” and “dog” as completely unrelated. Word vectors (embeddings) place every word at a point in space so that words with similar meanings end up close together.</p>
+ <h2>The idea</h2>
+ <p>Each word is a list of numbers – a vector. Real models such as <b>word2vec</b> learn 100–300 numbers per word from the words that appear around it. Here every word has only 5 numbers, written by hand so that each one has a meaning: <b>${D.join(", ")}</b>. Real dimensions have no readable meaning.</p>
+ <p>Similarity is measured with the <b>cosine</b> of the angle between two vectors: 1 = same direction, 0 = unrelated.</p>
+ <h2>Step 1 – the embedding table</h2>
+ <p>One row per word. In word2vec this table is the weight matrix W, learned during training.</p>
+ <label class="row"><input type="checkbox" id="wv-edit"> Let me edit the numbers</label>
+ <div id="wv-tab"></div>
+ <h2>Step 2 – nearest neighbours</h2>
+ <div class="panel"><label>Word <select id="wv-nn"></select></label><div id="wv-nnout"></div></div>
+ ${quiz("What is the cosine similarity of a word with itself?",["1","0","−1","It depends on the word"],0,"A vector always points in exactly the same direction as itself, so the angle is 0° and cos 0° = 1. That is why the word itself is always rank 1 in the neighbour list.")}
+ <h2>Step 3 – analogies: A − B + C</h2>
+ <p>The difference between two word vectors is a <b>direction</b>. If man → woman and king → queen go the same way, then king − man + woman should land near queen.</p>
+ <div class="panel"><div class="row"><label>A <select data-abc="0"></select></label><b>−</b><label>B <select data-abc="1"></select></label><b>+</b><label>C <select data-abc="2"></select></label></div><div id="wv-an"></div></div>
+ <h2>Step 4 – see it in two dimensions</h2>
+ <p>Pick two of the five dimensions. The dashed arrow goes from B to C; the solid arrow goes from A to A − B + C. They are parallel and of the same length – that is the analogy.</p>
+ <div class="row"><label>x-axis <select id="wv-x">${D.map((d,i)=>`<option value="${i}">${d}</option>`).join("")}</select></label><label>y-axis <select id="wv-y">${D.map((d,i)=>`<option value="${i}">${d}</option>`).join("")}</select></label></div>
+ <div class="sfig"><svg id="wv-svg" role="img" aria-label="Words plotted on two embedding dimensions with the analogy arrows"></svg></div>
+ <h2>Step 5 – all similarities at once</h2><p>Darker = more similar. Groups of related words appear as dark blocks.</p><div id="wv-heat"></div>
+ <div class="try"><b>Try this</b><ul><li>prince − boy + girl = ? and cat − animal… try your own analogies with the selectors.</li><li>Tick “Let me edit the numbers” and make apple more “animal”. Which neighbours change?</li><li>Plot <i>young</i> against <i>female</i>: where do the children end up?</li></ul></div>
+ ${quiz("king − man + woman is closest to which word?",["queen","princess","woman","king"],0,"The result vector has royal ≈ 0.93 and female ≈ 0.97 – high royal and high female, which is queen. (The words A, B, C themselves are excluded from the answer, as is usual.)")}
+ ${discuss([["“dog bites man” and “man bites dog” give the same average vector. What does averaging lose?","Word order and who does what to whom. Averaging word vectors is a bag of words in disguise; transformers fix this by mixing information between positions with attention."],["Why do real embeddings put “hot” and “cold” close together?","word2vec learns from context, and opposites appear in the same contexts (“the water is hot / cold”). Embeddings capture relatedness, not just synonymy."],["Where do the 5 numbers come from in a real model?","They are learned: word2vec adjusts each word's vector so that it predicts (or is predicted by) its neighbouring words in a huge text. No one decides what the dimensions mean."]])}
+ ${xl(`<p><b>Length</b>: <span class="formula">=SQRT(SUMSQ(B13:F13))</span> – the square root of the sum of squares.</p>
+ <p><b>Cosine to the chosen word</b>: <span class="formula">=SUMPRODUCT(B13:F13,INDEX($B$13:$F$24,MATCH($J$12,$A$13:$A$24,0),0))/(G13*…)</span>. MATCH finds the row of the chosen word, INDEX(…, row, 0) returns that whole row, SUMPRODUCT gives the dot product. <span class="formula">=RANK(J14,$J$14:$J$25)</span> ranks the similarities.</p>
+ <p><b>A − B + C</b>: one INDEX/MATCH per word and dimension, added and subtracted. The cosine of every word to the result is computed, and <span class="formula">=IF(OR(N23=$O$12,N23=$O$13,N23=$O$14),-1,O23)</span> excludes A, B and C.</p>
+ <p>The drop-down lists in the yellow cells come from Data → Data Validation (a list of the words).</p>`)}
+ ${foot(a)}`;
+ const sel=(el,val)=>{el.innerHTML=W().map(w=>`<option ${w===val?"selected":""}>${esc(w)}</option>`).join("")};
+ const tab=()=>{document.getElementById("wv-tab").innerHTML=table(["word",...D,"length ‖v‖"],st.E.map((r,i)=>tr([td(esc(r[0]),"hl"),...r.slice(1).map((v,j)=>st.edit?`<td class="n"><input class="vin" type="number" step="0.05" data-e="${i},${j+1}" value="${v}" aria-label="${esc(r[0])} ${D[j]}"></td>`:td(f(v,2),"n",heat(v,0,1))),td(f(norm(r.slice(1)),3),"n dim")])))};
+ const upd=()=>{const ws=W();
+  const t=vec(st.nn),nn=ws.map(w=>({w,c:cosine(vec(w),t)})).sort((p,q)=>q.c-p.c);
+  document.getElementById("wv-nnout").innerHTML=bars(nn.map((o,i)=>({label:`${i+1}. ${esc(o.w)}`,v:Math.max(0,o.c),txt:f(o.c,3),cls:i===0?"g":""})),1)+`<p class="small">Rank 1 is the word itself (cosine = 1). Ranks 2–3 are its nearest neighbours: <b>${esc(nn[1].w)}</b> and <b>${esc(nn[2].w)}</b>.</p>`;
+  const [A,Bw,Cw]=st.abc,r=vec(A).map((x,i)=>x-vec(Bw)[i]+vec(Cw)[i]);
+  const ranked=ws.map(w=>({w,c:cosine(vec(w),r),ex:[A,Bw,Cw].includes(w)})).sort((p,q)=>q.c-p.c),best=ranked.find(o=>!o.ex);
+  document.getElementById("wv-an").innerHTML=table(["",...D],[tr([td(esc(A),"hl"),...vec(A).map(v=>td(f(v,2),"n"))]),tr([td("− "+esc(Bw),"hl"),...vec(Bw).map(v=>td(f(v,2),"n"))]),tr([td("+ "+esc(Cw),"hl"),...vec(Cw).map(v=>td(f(v,2),"n"))]),tr([td("= result","hl"),...r.map(v=>td(f(v,2),"n hl",heat(v,0,1)))])])+
+   `<p>Cosine of every word with the result (A, B and C are excluded, shown in grey):</p>`+bars(ranked.map(o=>({label:esc(o.w)+(o.ex?" (excluded)":""),v:Math.max(0,o.c),txt:f(o.c,3),cls:o.ex?"g":""})),1)+
+   `<div class="note">${esc(A)} − ${esc(Bw)} + ${esc(Cw)} ≈ <b>${esc(best.w)}</b> (cosine ${f(best.c,3)}).</div>`;
+  const ord=ws.map(w=>vec(w));document.getElementById("wv-heat").innerHTML=table(["",...ws.map(esc)],ord.map((v,i)=>tr([td(esc(ws[i]),"hl"),...ord.map(u=>td(f(cosine(v,u),2),"n",heat(cosine(v,u),0,1)))])));
+  draw()};
+ const draw=()=>{const svg=document.getElementById("wv-svg");if(!svg||!svg.isConnected)return;const Wd=svg.clientWidth,Ht=svg.clientHeight;if(!Wd)return;const xi=st.x,yi=st.y,[A,Bw,Cw]=st.abc;
+  const r=vec(A).map((x,i)=>x-vec(Bw)[i]+vec(Cw)[i]);const pts=st.E.map(e=>[e[0],e[1+xi],e[1+yi]]);
+  const xs=pts.map(p=>p[1]).concat(r[xi]),ys=pts.map(p=>p[2]).concat(r[yi]);const lo=Math.min(0,...xs,...ys)-0.08,hi=Math.max(1,...xs,...ys)+0.08;
+  const pl=46,pr=14,pt=14,pb=40,X=v=>pl+(v-lo)/(hi-lo)*(Wd-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(Ht-pt-pb);let g=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--accent)"/></marker></defs>`;
+  for(let v=Math.ceil(lo*5)/5;v<=hi;v+=0.2){const vv=+v.toFixed(1);g+=`<line x1="${X(vv)}" x2="${X(vv)}" y1="${pt}" y2="${Ht-pb}" stroke="var(--line)"/><line x1="${pl}" x2="${Wd-pr}" y1="${Y(vv)}" y2="${Y(vv)}" stroke="var(--line)"/><text x="${X(vv)}" y="${Ht-pb+16}" font-size="12" text-anchor="middle" fill="var(--muted)">${vv}</text><text x="${pl-6}" y="${Y(vv)+4}" font-size="12" text-anchor="end" fill="var(--muted)">${vv}</text>`}
+  g+=`<text x="${(pl+Wd-pr)/2}" y="${Ht-4}" font-size="13" text-anchor="middle" fill="var(--muted)">${D[xi]} →</text><text x="14" y="${(pt+Ht-pb)/2}" font-size="13" text-anchor="middle" fill="var(--muted)" transform="rotate(-90 14 ${(pt+Ht-pb)/2})">${D[yi]} →</text>`;
+  const P=w=>{const e=vec(w);return [X(e[xi]),Y(e[yi])]};const [bx,by]=P(Bw),[cx,cy]=P(Cw),[ax,ay]=P(A),rx=X(r[xi]),ry=Y(r[yi]);
+  g+=`<line x1="${bx}" y1="${by}" x2="${cx}" y2="${cy}" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ah)"/><line x1="${ax}" y1="${ay}" x2="${rx}" y2="${ry}" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ah)"/>`;
+  const boxes=[[rx-9,ry-9,rx+9,ry+9]];pts.forEach(([w,x,y])=>boxes.push([X(x)-6,Y(y)-6,X(x)+6,Y(y)+6]));
+  const place=(px,py,txt,bold)=>{const wd=txt.length*(bold?8:7.2)+4,h=15,cands=[[8,-6,"start"],[8,16,"start"],[-8,-6,"end"],[-8,16,"end"],[0,-12,"middle"],[0,22,"middle"],[12,4,"start"],[-12,4,"end"],[0,-26,"middle"],[0,36,"middle"],[8,-22,"start"],[-8,-22,"end"],[8,30,"start"],[-8,30,"end"]];
+   for(const [dx,dy,an] of cands){const x0=an==="start"?px+dx:an==="end"?px+dx-wd:px-wd/2,y0=py+dy-12,bx=[x0,y0,x0+wd,y0+h];
+    if(x0<pl||x0+wd>Wd-2||y0<0||y0+h>Ht-pb+4)continue;if(boxes.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]))continue;boxes.push(bx);return [px+dx,py+dy,an]}
+   return [px+8,py-6,"start"]};
+  pts.forEach(([w,x,y])=>{const px=X(x),py=Y(y);g+=`<circle cx="${px}" cy="${py}" r="5" fill="${[A,Bw,Cw].includes(w)?"var(--accent)":"var(--muted)"}"/>`});
+  g+=`<circle cx="${rx}" cy="${ry}" r="7" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  {const [tx,ty,an]=place(rx,ry,"A − B + C",1);g+=`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="13" font-weight="700" fill="var(--accent)" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">A − B + C</text>`}
+  pts.forEach(([w,x,y])=>{const [tx,ty,an]=place(X(x),Y(y),w);g+=`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="13" fill="var(--ink)" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">${esc(w)}</text>`});
+  svg.innerHTML=g};
+ sel(document.getElementById("wv-nn"),st.nn);app.querySelectorAll("[data-abc]").forEach(s=>sel(s,st.abc[+s.dataset.abc]));
+ document.getElementById("wv-x").value=st.x;document.getElementById("wv-y").value=st.y;
+ document.getElementById("wv-nn").addEventListener("change",e=>{st.nn=e.target.value;upd()});
+ app.querySelectorAll("[data-abc]").forEach(s=>s.addEventListener("change",()=>{st.abc[+s.dataset.abc]=s.value;upd()}));
+ document.getElementById("wv-x").addEventListener("change",e=>{st.x=+e.target.value;draw()});
+ document.getElementById("wv-y").addEventListener("change",e=>{st.y=+e.target.value;draw()});
+ document.getElementById("wv-edit").addEventListener("change",e=>{st.edit=e.target.checked;tab()});
+ document.getElementById("wv-tab").addEventListener("input",e=>{const t=e.target.closest("[data-e]");if(!t)return;const [i,j]=t.dataset.e.split(",").map(Number),v=parseFloat(t.value);if(Number.isFinite(v)){st.E[i][j]=v;upd();const row=t.closest("tr");row.lastElementChild.textContent=f(norm(st.E[i].slice(1)),3)}});
+ new ResizeObserver(draw).observe(document.getElementById("wv-svg"));
+ tab();upd()};
+
+/* ================= 5. SEARCH & RAG ================= */
+R.rag=a=>{const st={q:DEF.question,kw:DEF.qwords.join(" "),P:DEF.passages.slice()};
+ const PRE=[["Where will the exam take place?","where exam take place"],["When is the test?","when test"],["How is BERT trained?","bert trained masked"],["What does attention do?","attention tokens mix"]];
+ app.innerHTML=`${head(a)}
+ <p class="lead">A language model only knows what was in its training data. It cannot know your exam room. Retrieval-Augmented Generation (RAG) first <i>searches</i> your own documents, then pastes the best passages into the prompt.</p>
+ <h2>The idea</h2>
+ <div class="pipe"><span>Question</span><b>→</b><span>1. Retrieve the most relevant passages</span><b>→</b><span>2. Augment the prompt with them</span><b>→</b><span>3. The LLM generates an answer from that context</span></div>
+ <p>The quality of the answer depends on step 1. Here retrieval is done with <b>keywords</b>: every passage gets a score from the query words it contains, weighted by how rare they are (TF-IDF, as in activity 2). At the end we will see where keyword search breaks down.</p>
+ <h2>Step 1 – the question and its key words</h2>${legend}
+ <div class="panel"><label class="f"><span style="min-width:96px">Question</span><input type="text" id="rg-q" value="${esc(st.q)}"></label><label class="f"><span style="min-width:96px">Key words</span><input type="text" id="rg-k" value="${esc(st.kw)}" aria-describedby="rg-kh"></label><p class="small" id="rg-kh">Separate the key words with spaces. Ready-made questions:</p><div class="row">${PRE.map((p,i)=>`<button data-pre="${i}">${esc(p[0])}</button>`).join("")}</div></div>
+ <h2>Step 2 – the knowledge base and the scores</h2>
+ <details><summary>Edit the 6 passages</summary><div>${st.P.map((p,i)=>`<label class="f"><span>${i+1}</span><input type="text" data-p="${i}" value="${esc(p)}" aria-label="Passage ${i+1}"></label>`).join("")}<button id="rg-reset">Reset the passages</button></div></details>
+ <p>For every query word: how often it occurs in each passage, in how many passages it occurs (DF), and its weight IDF. The score of a passage is Σ count × IDF.</p>
+ <p class="small">IDF here is smoothed: ln((N + 1)/(DF + 1)) + 1, so it also works for a word that is in no passage (DF = 0).</p>
+ <div id="rg-tab"></div>
+ <h2>Step 3 – retrieve the top 2 passages</h2><div id="rg-top"></div>
+ <h2>Step 4 – the augmented prompt</h2><p>This is the text that would be sent to the language model:</p><div id="rg-prompt"></div>
+ <div class="note">Without retrieval the LLM must answer from memory – it cannot know your exam room and may make something up (hallucinate). With retrieval the answer is grounded in the context, and the instruction tells it to say so when the context does not contain the answer.</div>
+ <div class="try"><b>Try this</b><ul><li>Click “When is the test?”. The knowledge base says <i>exam</i>, not <i>test</i> – keyword search finds nothing useful.</li><li>Add the key word <i>exam</i> by hand: now it works. A person knew the synonym; the keyword search did not.</li><li>Add a seventh fact to a passage, e.g. “bring a calculator to the exam”, and ask about it.</li></ul></div>
+ ${quiz("Why does the query “test” fail although the answer is in passage 5?",["Keyword search matches exact words, and the passage says “exam”, not “test”","The IDF of “test” is too small","The passage is too long","RAG only works with two passages"],0,"Keyword retrieval compares spellings. Real RAG systems embed the question and the passages as dense vectors (like activity 4, but for whole sentences), so “test” and “exam” land close together and the right passage is found.")}
+ ${quiz("The prompt says “If the context does not contain the answer, say so.” Why?",["To discourage the model from inventing an answer when retrieval failed","To make the answer shorter","Because the model cannot read the context otherwise","To hide the context from the user"],0,"Retrieval can return irrelevant passages (score 0 here). The instruction gives the model a safe way out instead of hallucinating.")}
+ ${discuss([["What goes wrong if the passages are too long or too short (chunking)?","Too long: the relevant sentence is diluted among irrelevant text, and fewer passages fit in the prompt. Too short: a passage loses its context (“it will take place on Monday” – what will?). Choosing the chunk size is a real design decision."],["Which question would need GraphRAG?","A question about the whole collection, such as “What are the main themes of the course?” No single passage answers it; GraphRAG first builds a graph and summaries of the entities and topics, then answers from those."],["Why always take 2 passages, even with score 0?","It keeps the prompt format fixed, but it can paste irrelevant text. Real systems also use a minimum score (threshold) and may return nothing."]])}
+ ${xl(`<p><b>Counting a word in a passage</b>: <span class="formula">=(LEN(" "&amp;B17&amp;" ")-LEN(SUBSTITUTE(" "&amp;B17&amp;" "," "&amp;word&amp;" ","")))/LEN(" "&amp;word&amp;" ")</span>. SUBSTITUTE deletes every occurrence of “ word ” (with spaces, so only whole words count); the drop in length divided by the length of “ word ” is the number of occurrences. LOWER makes it case-insensitive.</p>
+ <p><b>DF</b>: <span class="formula">=COUNTIF(H17:H22,"&gt;0")</span>. <b>IDF</b>: <span class="formula">=LN((6+1)/(H23+1))+1</span>. <b>Score</b>: <span class="formula">=SUMPRODUCT(H17:L17,$H$24:$L$24)</span>.</p>
+ <p><b>Rank</b>: <span class="formula">=RANK(M17,$M$17:$M$22)+COUNTIF($M$17:M17,M17)-1</span> – the COUNTIF part breaks ties in table order. <b>Top 2</b>: INDEX(passages, MATCH(1, ranks, 0)) and the same for 2.</p>
+ <p><b>Prompt</b>: text pieces joined with &amp;; CHAR(10) is a line break.</p>`)}
+ ${foot(a)}`;
+ const toks=s=>words(s);
+ const upd=()=>{const Q=[...new Set(words(st.kw))],N=st.P.length,T=st.P.map(toks);
+  const cnt=T.map(t=>Q.map(w=>t.filter(x=>x===w).length)),df=Q.map((_,j)=>cnt.filter(r=>r[j]>0).length),idf=df.map(d=>Math.log((N+1)/(d+1))+1),sc=cnt.map(r=>r.reduce((s,c,j)=>s+c*idf[j],0));
+  const order=sc.map((s,i)=>i).sort((x,y)=>sc[y]-sc[x]||x-y),rank=Array(N);order.forEach((i,k)=>rank[i]=k+1);
+  if(!Q.length){document.getElementById("rg-tab").innerHTML=`<p class="warn">Type at least one key word.</p>`}
+  else document.getElementById("rg-tab").innerHTML=table(["#","passage",...Q.map(esc),"score","rank"],[...st.P.map((p,i)=>tr([td(i+1,"dim"),`<td style="white-space:normal;min-width:240px">${esc(p)}</td>`,...cnt[i].map(c=>td(c,"n"+(c?" hl":" dim"),c?heat(c,0,2):"")),td(f(sc[i],2),"n hl",sc[i]?heat(sc[i],0,Math.max(...sc)):""),td(rank[i],"n")])),
+   tr([td(""),td("DF (passages containing the word)","dim"),...df.map(d=>td(d,"n dim")),td(""),td("")]),tr([td(""),td("IDF","dim"),...idf.map(x=>td(f(x,2),"n dim")),td(""),td("")])]);
+  const top=order.slice(0,2);
+  document.getElementById("rg-top").innerHTML=top.map((i,k)=>`<div class="panel" style="margin:8px 0"><b>Rank ${k+1}</b> · passage ${i+1} · score ${f(sc[i],2)}<br>${esc(st.P[i])}${sc[i]?"":` <span class="warn">(score 0 – shares no word with the query)</span>`}</div>`).join("")+
+   (sc[top[0]]===0?`<p class="warn">No passage shares a word with the query – keyword search found nothing useful. (This is where dense embeddings help.)</p>`:`<p class="ok">OK – the best passage shares key words with the query.</p>`);
+  document.getElementById("rg-prompt").innerHTML=`<pre class="prompt">${esc(`Answer the question using only the context below. If the context does not contain the answer, say so.\n\nContext 1: ${st.P[top[0]]}\nContext 2: ${st.P[top[1]]}\n\nQuestion: ${st.q}\nAnswer:`)}</pre>`};
+ document.getElementById("rg-q").addEventListener("input",e=>{st.q=e.target.value;upd()});
+ document.getElementById("rg-k").addEventListener("input",e=>{st.kw=e.target.value;upd()});
+ app.querySelectorAll("[data-pre]").forEach(b=>b.addEventListener("click",()=>{const p=PRE[+b.dataset.pre];st.q=p[0];st.kw=p[1];document.getElementById("rg-q").value=p[0];document.getElementById("rg-k").value=p[1];upd()}));
+ app.querySelectorAll("[data-p]").forEach(inp=>inp.addEventListener("input",()=>{st.P[+inp.dataset.p]=inp.value;upd()}));
+ document.getElementById("rg-reset").addEventListener("click",()=>{st.P=DEF.passages.slice();app.querySelectorAll("[data-p]").forEach((inp,i)=>inp.value=st.P[i]);upd()});
+ upd()};
+
+/* ================= 6. DECODING ================= */
+R.decoding=a=>{const st={tok:DEF.tokens.slice(),lg:DEF.logits.slice(),m:DEF.dec.method,T:DEF.dec.T,k:DEF.dec.k,p:DEF.dec.p,mp:DEF.dec.minp,rand:[]};
+ const MS=["greedy","sampling","top-k","top-p","min-p"];
+ const RULE={greedy:"always the single most likely word",sampling:"draw from all words with their probabilities",["top-k"]:"keep only the k most likely words",["top-p"]:"keep the most likely words until their total probability reaches p",["min-p"]:"keep the words whose probability is at least min-p × the largest probability"};
+ const PRES=[["Cold: T = 0.3",{m:"sampling",T:0.3}],["Hot: T = 2",{m:"sampling",T:2}],["top-k = 1",{m:"top-k",k:1,T:1}],["top-p = 0.5",{m:"top-p",p:0.5,T:1}],["top-p = 0.95",{m:"top-p",p:0.95,T:1}],["min-p = 0.3",{m:"min-p",mp:0.3,T:1}]];
+ app.innerHTML=`${head(a)}
+ <p class="lead">A language model does not write a word – it gives a score to every possible next word. <b>Decoding</b> is the rule that turns those scores into the word that is actually written.</p>
+ <h2>The idea</h2>
+ <p>The model's raw scores are called <b>logits</b>. The <b>softmax</b> turns them into probabilities: p = e<sup>logit/T</sup> ÷ Σ e<sup>logit/T</sup>. The <b>temperature T</b> sharpens (T &lt; 1) or flattens (T &gt; 1) the distribution. Then a <b>filter</b> decides which words may be chosen, the survivors' probabilities are rescaled to add up to 1, and one word is drawn.</p>
+ <ul class="steps">${MS.map(m=>`<li><b>${m}</b>: ${RULE[m]}.</li>`).join("")}</ul>
+ <h2>Step 1 – the model's scores for “The cat sat on the ___”</h2>${legend}
+ <div id="dc-in"></div>
+ <h2>Step 2 – choose a decoding method</h2>
+ <div class="panel"><div class="row" role="group" aria-label="Decoding method">${MS.map(m=>`<button data-m="${m}">${m}</button>`).join("")}</div>
+ <div style="margin-top:12px;display:grid;gap:8px">
+ <label class="row">temperature T <input type="range" id="dc-T" min="0.1" max="3" step="0.1"><b id="dc-Tv"></b></label>
+ <label class="row" id="dc-kr">k (top-k) <input type="range" id="dc-k" min="1" max="8" step="1"><b id="dc-kv"></b></label>
+ <label class="row" id="dc-pr">p (top-p) <input type="range" id="dc-p" min="0.05" max="1" step="0.05"><b id="dc-pv"></b></label>
+ <label class="row" id="dc-mr">min-p <input type="range" id="dc-mp" min="0" max="1" step="0.05"><b id="dc-mpv"></b></label></div>
+ <p class="small" style="margin-top:10px">Quick settings:</p><div class="row">${PRES.map((p,i)=>`<button data-pre="${i}">${p[0]}</button>`).join("")}</div></div>
+ <p id="dc-rule" class="note"></p>
+ <h2>Step 3 – which words survive?</h2><div id="dc-tab"></div><div id="dc-bars"></div><div id="dc-all"></div>
+ ${quiz("Top-k with k = 1 is the same as which method?",["greedy","sampling","top-p with p = 1","min-p with min-p = 0"],0,"Keeping only the single most likely word leaves nothing to choose from – that is greedy decoding.")}
+ <h2>Step 4 – draw the next word 20 times</h2><div class="row"><button class="primary" id="dc-draw">Draw 20 again</button></div><div id="dc-draws"></div>
+ <div class="try"><b>Try this</b><ul><li>Temperature 0.3 vs 2 with plain sampling: how often does “moon” or “banana” appear?</li><li>top-p 0.5 vs 0.95: how many words survive each time?</li><li>Make the logits nearly equal (all 1): what does top-p keep now, and what does top-k keep?</li></ul></div>
+ ${quiz("What does a higher temperature do to the distribution?",["Flattens it: unlikely words get more probability","Sharpens it: the top word gets more probability","Removes the unlikely words","Nothing, it only changes the logits' order"],0,"Dividing the logits by a large T shrinks the differences between them, so the probabilities become more equal (higher entropy). T → 0 approaches greedy.")}
+ ${discuss([["When would you want greedy decoding, and when sampling?","Greedy (or low temperature) for tasks with one right answer: maths, code, extraction. Sampling for creative text, brainstorming or several diverse answers – greedy text tends to be repetitive."],["Why does top-p adapt better than top-k?","Top-k always keeps k words. When the model is sure (one word has 0.95) top-k still lets in unlikely words; when it is unsure (many words around 0.1) it cuts off good ones. Top-p keeps few words in the first case and many in the second."],["What does min-p add?","A threshold relative to the best word: if the top word has 0.6, min-p = 0.1 keeps words above 0.06. Like top-p it adapts to the model's confidence, and it stays sensible at high temperatures."]])}
+ ${xl(`<p><b>Softmax with temperature</b>: <span class="formula">=EXP(C20-MAX($C$20:$C$27))/SUMPRODUCT(EXP($C$20:$C$27-MAX($C$20:$C$27)))</span>. Subtracting the maximum does not change the result but avoids huge numbers.</p>
+ <p><b>Rank</b>: <span class="formula">=RANK(D20,$D$20:$D$27)</span>. <b>Cumulative before</b>: <span class="formula">=SUMIF($D$20:$D$27,"&gt;"&amp;D20)</span> – the total probability of all more likely words.</p>
+ <p><b>Filters</b> (1 = keep): greedy <span class="formula">=(E20=1)*1</span>, top-k <span class="formula">=(E20&lt;=$B$14)*1</span>, top-p <span class="formula">=(F20&lt;$B$15)*1</span>, min-p <span class="formula">=(D20&gt;=$B$16*MAX($D$20:$D$27))*1</span>.</p>
+ <p><b>Kept by the chosen method</b>: <span class="formula">=INDEX(G20:K20,MATCH($B$12,{"greedy","sampling","top-k","top-p","min-p"},0))</span> picks the column of the method named in B12. <b>New probability</b>: <span class="formula">=L20*D20/SUMPRODUCT($L$20:$L$27,$D$20:$D$27)</span>.</p>
+ <p><b>Entropy</b>: <span class="formula">=-SUMPRODUCT(p,LN(p))</span>. <b>Draws</b>: <span class="formula">=INDEX(tokens,MATCH(RAND(),cumulative,1))</span>; COUNTIF counts how often each word was drawn. Press F9 to draw again.</p>`)}
+ ${foot(a)}`;
+ document.getElementById("dc-in").innerHTML=`<div class="scroll"><table><thead><tr><th>token</th><th class="n">logit</th></tr></thead><tbody>${st.tok.map((t,i)=>`<tr><td><input type="text" data-tok="${i}" value="${esc(t)}" style="width:120px" aria-label="Token ${i+1}"></td><td class="n"><input type="number" class="vin" step="0.1" data-lg="${i}" value="${st.lg[i]}" aria-label="Logit of token ${i+1}"></td></tr>`).join("")}</tbody></table></div><button id="dc-reset">Reset the scores</button>`;
+ const comp=()=>{const n=st.tok.length,z=st.lg.map(l=>l/st.T),mx=Math.max(...z),e=z.map(v=>Math.exp(v-mx)),S=e.reduce((s,x)=>s+x,0),p=e.map(x=>x/S);
+  const rank=p.map(x=>1+p.filter(y=>y>x).length),cb=p.map(x=>p.filter(y=>y>x).reduce((s,y)=>s+y,0)),pmax=Math.max(...p);
+  const K={greedy:rank.map(r=>r===1?1:0),sampling:p.map(()=>1),"top-k":rank.map(r=>r<=st.k?1:0),"top-p":cb.map(c=>c<st.p?1:0),"min-p":p.map(x=>x>=st.mp*pmax?1:0)};
+  const keep=K[st.m],Z=p.reduce((s,x,i)=>s+x*keep[i],0),np=p.map((x,i)=>keep[i]*x/Z);
+  const H=q=>-q.reduce((s,x)=>s+(x>0?x*Math.log(x):0),0);return {n,z,p,rank,cb,K,keep,np,H0:H(p),H1:H(np)}};
+ const upd=(redraw=true)=>{const c=comp();
+  app.querySelectorAll("[data-m]").forEach(b=>{b.classList.toggle("on",b.dataset.m===st.m);b.setAttribute("aria-pressed",b.dataset.m===st.m)});
+  document.getElementById("dc-T").value=st.T;document.getElementById("dc-Tv").textContent=st.T;document.getElementById("dc-k").value=st.k;document.getElementById("dc-kv").textContent=st.k;
+  document.getElementById("dc-p").value=st.p;document.getElementById("dc-pv").textContent=st.p;document.getElementById("dc-mp").value=st.mp;document.getElementById("dc-mpv").textContent=st.mp;
+  document.getElementById("dc-kr").style.opacity=st.m==="top-k"?1:.45;document.getElementById("dc-pr").style.opacity=st.m==="top-p"?1:.45;document.getElementById("dc-mr").style.opacity=st.m==="min-p"?1:.45;
+  const extra=st.m==="top-k"?` (k = ${st.k})`:st.m==="top-p"?` (p = ${st.p}): a word is kept while the total probability of the more likely words is still below ${st.p}`:st.m==="min-p"?` (min-p = ${st.mp}): threshold = ${st.mp} × ${f(Math.max(...c.p),3)} = ${f(st.mp*Math.max(...c.p),3)}`:"";
+  document.getElementById("dc-rule").innerHTML=`<b>${st.m}</b>: ${RULE[st.m]}${extra}. ${(n=>`${n} of ${c.n} words ${n===1?"survives":"survive"}`)(c.keep.reduce((s,x)=>s+x,0))}.`;
+  const order=[...Array(c.n).keys()];
+  document.getElementById("dc-tab").innerHTML=table(["token","logit","logit / T","probability p","rank","cumulative p before","kept?","new probability"],order.map(i=>`<tr${c.keep[i]?"":' style="opacity:.55"'}>${[td(esc(st.tok[i]),"hl"),td(f(st.lg[i],2),"n"),td(f(c.z[i],2),"n"),td(f(c.p[i],3),"n",heat(c.p[i],0,1)),td(c.rank[i],"n"),td(f(c.cb[i],3),"n"),td(c.keep[i]?'<span class="ok">✓ kept</span>':'<span class="warn">✗</span>',""),td(f(c.np[i],3),"n hl",c.np[i]?heat(c.np[i],0,1):"")].join("")}</tr>`))+
+   `<p>Entropy (how random the choice is): <b>${f(c.H0,3)}</b> before the filter → <b>${f(c.H1,3)}</b> after. 0 = no randomness at all.</p>`;
+  document.getElementById("dc-bars").innerHTML=`<h3>Probability before (grey) and after (teal) the filter</h3><div class="bars">${order.map(i=>`<span>${esc(st.tok[i])}</span><div class="bar two"><i class="g" style="width:${100*c.p[i]}%"></i><i class="b" style="width:${100*c.np[i]}%"></i></div><span class="n">${f(c.p[i],2)} → ${f(c.np[i],2)}</span>`).join("")}</div>`;
+  document.getElementById("dc-all").innerHTML=`<h3>Survivors under each method (current settings)</h3>`+table(["method","words that can be chosen"],MS.map(m=>tr([td(m,m===st.m?"hl":""),`<td style="white-space:normal"><div class="chips">${order.filter(i=>c.K[m][i]).map(i=>`<span class="chip ${m===st.m?"acc":""}">${esc(st.tok[i])}</span>`).join("")}</div></td>`])),{leftAll:1});
+  if(redraw||st.rand.length!==20)st.rand=Array.from({length:20},()=>Math.random());
+  let cum=0;const cut=c.np.map(x=>{const a=cum;cum+=x;return a});const pick=u=>{let j=0;for(let i=0;i<c.n;i++)if(c.np[i]>0&&u>=cut[i])j=i;return j};
+  const dr=st.rand.map(pick),cnt=order.map(i=>dr.filter(j=>j===i).length);
+  document.getElementById("dc-draws").innerHTML=`<div class="chips">${dr.map(j=>`<span class="chip">${esc(st.tok[j])}</span>`).join("")}</div><p>For example: “The cat sat on the <b>${esc(st.tok[dr[0]])}</b>.”</p>`+bars(order.map(i=>({label:esc(st.tok[i]),v:cnt[i],txt:cnt[i]+"×"})),20)+
+   `<p class="small">With 20 draws the counts are close to 20 × the new probabilities, but not equal – press “Draw 20 again” to see the variation.</p>`};
+ app.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{st.m=b.dataset.m;upd()}));
+ [["dc-T","T"],["dc-k","k"],["dc-p","p"],["dc-mp","mp"]].forEach(([id,key])=>document.getElementById(id).addEventListener("input",e=>{st[key]=+(+e.target.value).toFixed(2);upd()}));
+ app.querySelectorAll("[data-pre]").forEach(b=>b.addEventListener("click",()=>{Object.assign(st,PRES[+b.dataset.pre][1]);upd()}));
+ document.getElementById("dc-in").addEventListener("input",e=>{const t=e.target;if(t.dataset.tok!==undefined)st.tok[+t.dataset.tok]=t.value||"?";if(t.dataset.lg!==undefined){const v=parseFloat(t.value);if(Number.isFinite(v))st.lg[+t.dataset.lg]=v}upd(false)});
+ document.getElementById("dc-reset").addEventListener("click",()=>{st.tok=DEF.tokens.slice();st.lg=DEF.logits.slice();app.querySelectorAll("[data-tok]").forEach((x,i)=>x.value=st.tok[i]);app.querySelectorAll("[data-lg]").forEach((x,i)=>x.value=st.lg[i]);upd()});
+ document.getElementById("dc-draw").addEventListener("click",()=>upd(true));
+ upd()};
+
+route();
+}
+</script>
+</body>
+</html>
